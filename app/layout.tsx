@@ -23,6 +23,7 @@ export default function RootLayout({
         <link rel="stylesheet" href="/css/media.css" />
         <link rel="stylesheet" href="/css/privacy-banner.css" />
         <link rel="stylesheet" href="/css/login-button.css" />
+        <link rel="stylesheet" href="/css/progress-tracker.css" />
       </head>
       <body>
         <AnalyticsProvider>
