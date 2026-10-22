@@ -3,6 +3,7 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { AnalyticsProvider } from "./components/AnalyticsProvider";
 import { PrivacyBanner } from "./components/PrivacyBanner";
+import { DevBadge } from "./components/DevBadge";
 
 export const metadata: Metadata = {
   title: "Paula Allemand",
@@ -27,6 +28,7 @@ export default function RootLayout({
       </head>
       <body>
         <AnalyticsProvider>
+          <DevBadge />
           <Header />
           {children}
           <PrivacyBanner />
