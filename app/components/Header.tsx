@@ -2,10 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function Header() {
   const [navOpen, setNavOpen] = useState(false);
+  const pathname = usePathname() ?? "/";
+  // Home nova (app/home) traz o próprio cabeçalho.
+  if (/^\/(pt-BR|en)?\/?$/.test(pathname)) return null;
 
   return (
     <header id="header" className="header">

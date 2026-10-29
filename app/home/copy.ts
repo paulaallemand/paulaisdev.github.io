@@ -1,0 +1,206 @@
+export type HomeLocale = "pt-BR" | "en";
+
+export const homeCopy = {
+  "pt-BR": {
+    skip: "Ir para o conteúdo",
+    a11y: {
+      text: "Usa leitor de tela ou prefere uma página mais simples? Ative a versão acessível.",
+      yes: "Ativar",
+      no: "Agora não",
+    },
+    nav: {
+      home: "Início",
+      work: "Trabalho",
+      path: "Trajetória",
+      talks: "Experiências",
+      feedbacks: "Feedbacks",
+      contact: "Contato",
+    },
+    simple: "Versão acessível",
+    simpleOn: "Versão acessível ativa",
+    menu: "Menu",
+    close: "Fechar",
+    menuTitle: "Navegação",
+    cv: "Baixar CV",
+    hero: {
+      hi: "Oi,",
+      title: "Tecnologia para todas as pessoas.",
+      name: "Paula Allemand",
+      role: "Engenheira de Software",
+      contact: "Fale comigo",
+      learn: "Aprenda grátis",
+    },
+    work: {
+      title: "Trabalho",
+      items: [
+        { name: "Consultoria", subs: ["Automação e IA", "Fale comigo"] },
+        { name: "Trilhas", subs: ["Plataforma de estudo", "Aprenda grátis"] },
+        { name: "Projetos", subs: ["Trilha", "Plataforma Financeira", "Baixada Vacinada", "Travel Mapper"] },
+        { name: "Currículo", subs: ["PDF"], href: "/docs/Paula-Allemand-Resume.pdf" },
+      ],
+      open: "Abrir",
+      close: "Fechar",
+    },
+    path: {
+      title: "Trajetória",
+      stations: [
+        { name: "USP", logo: "/img/logos/usp.png" },
+        { name: "{reprograma}", logo: "/img/logos/reprograma.png", note: "Minas Programam e Estação Hack" },
+        { name: "Itaú", logo: "/img/logos/itau.png" },
+        { name: "Banco BV", logo: "/img/logos/bv.png" },
+        { name: "Tera", logo: "/img/logos/tera.png" },
+        { name: "BTG Pactual", logo: null },
+      ],
+      partners: "Parcerias",
+    },
+    talks: {
+      title: "Experiências",
+      stats: [
+        { value: "4k+", label: "Alunos impactados" },
+        { value: "400+", label: "Aulas ministradas" },
+      ],
+      prev: "Anterior",
+      next: "Próximo",
+      counter: "Experiência",
+      link: "Ver mais",
+      hint: "Passe o mouse",
+    },
+    feedbacks: {
+      title: "Feedbacks",
+      window: "Aula ao vivo",
+      live: "AO VIVO",
+    },
+    end: {
+      title: "Obrigada por ficar até o fim. Até a próxima!",
+      contact: "Fale comigo",
+    },
+  },
+  en: {
+    skip: "Skip to content",
+    a11y: {
+      text: "Using a screen reader or prefer a simpler page? Turn on the accessible version.",
+      yes: "Turn on",
+      no: "Not now",
+    },
+    nav: {
+      home: "Home",
+      work: "Work",
+      path: "Journey",
+      talks: "Experiences",
+      feedbacks: "Feedbacks",
+      contact: "Contact",
+    },
+    simple: "Accessible version",
+    simpleOn: "Accessible version on",
+    menu: "Menu",
+    close: "Close",
+    menuTitle: "Navigation",
+    cv: "Download CV",
+    hero: {
+      hi: "Hi,",
+      title: "Technology for everyone.",
+      name: "Paula Allemand",
+      role: "Software Engineer",
+      contact: "Get in touch",
+      learn: "Learn for free",
+    },
+    work: {
+      title: "Work",
+      items: [
+        { name: "Consulting", subs: ["Automation and AI", "Get in touch"] },
+        { name: "Training", subs: ["Study platform", "Learn for free"] },
+        { name: "Projects", subs: ["Trail", "Financial Platform", "Baixada Vacinada", "Travel Mapper"] },
+        { name: "Resume", subs: ["PDF"], href: "/docs/Paula-Allemand-Resume.pdf" },
+      ],
+      open: "Open",
+      close: "Close",
+    },
+    path: {
+      title: "Journey",
+      stations: [
+        { name: "USP", logo: "/img/logos/usp.png" },
+        { name: "{reprograma}", logo: "/img/logos/reprograma.png", note: "Minas Programam and Estação Hack" },
+        { name: "Itaú", logo: "/img/logos/itau.png" },
+        { name: "Banco BV", logo: "/img/logos/bv.png" },
+        { name: "Tera", logo: "/img/logos/tera.png" },
+        { name: "BTG Pactual", logo: null },
+      ],
+      partners: "Partnerships",
+    },
+    talks: {
+      title: "Experiences",
+      stats: [
+        { value: "4k+", label: "Students impacted" },
+        { value: "400+", label: "Classes taught" },
+      ],
+      prev: "Previous",
+      next: "Next",
+      counter: "Experience",
+      link: "See more",
+      hint: "Hover",
+    },
+    feedbacks: {
+      title: "Feedbacks",
+      window: "Live class",
+      live: "LIVE",
+    },
+    end: {
+      title: "Thanks for staying until the end. See you next time!",
+      contact: "Get in touch",
+    },
+  },
+} as const;
+
+export const partners = [
+  { name: "Google", logo: "/img/logos/google.png" },
+  { name: "UNESCO", logo: "/img/logos/unesco.png" },
+  { name: "change.org", logo: "/img/logos/change-org.png" },
+  { name: "McKinsey", logo: "/img/logos/mc-kinsey.png" },
+  { name: "JS Conf", logo: "/img/logos/js-conf.png" },
+  { name: "Habits", logo: "/img/logos/habits.png" },
+];
+
+export const talkPhotos = [
+  {
+    src: "/img/carousel/unesco.webp",
+    title: "UNESCO",
+    desc: "Galeria de Professores da UNESCO. Uma das fotos que estão no site da organização.",
+    href: "https://www.unesco.org/en/teachers/photo-gallery",
+  },
+  {
+    src: "/img/carousel/google-org.webp",
+    title: "Google.org",
+    desc: "When She Rises, We All Rise",
+    href: "https://www.youtube.com/watch?v=1SeaQRfk06k",
+  },
+  {
+    src: "/img/carousel/masterclass-tera.webp",
+    title: "Masterclass · Tera",
+    desc: "Aula aberta sobre carreira e back-end para a comunidade.",
+  },
+  {
+    src: "/img/carousel/palestra-programaria.webp",
+    title: "Palestra · PrograMaria",
+    desc: "Palestra sobre mulheres e diversidade na tecnologia.",
+  },
+  {
+    src: "/img/carousel/hackathon-inovazl.webp",
+    title: "Hackathon · InovaZL",
+    desc: "Mentoria a times no hackathon de inovação da Zona Leste.",
+  },
+  {
+    src: "/img/carousel/turma-eh.webp",
+    title: "Turma · Estação Hack",
+    desc: "Turma de Talentos Digitais Diversos, em parceria com o Itaú.",
+  },
+  {
+    src: "/img/carousel/dpw.webp",
+    title: "Digital Product Week",
+    desc: "Imersão em produto e tecnologia com a comunidade da Tera.",
+  },
+  {
+    src: "/img/carousel/wf-tech.webp",
+    title: "WF Tech",
+    desc: "Encontro de tecnologia com foco em comunidade e diversidade.",
+  },
+];

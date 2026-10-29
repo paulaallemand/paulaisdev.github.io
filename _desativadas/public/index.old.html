@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Paula Allemand · Engenheira de Software, Educadora & Finanças</title>
+    <meta
+      name="description"
+      content="Paula Allemand — engenheira de software, educadora e profissional de finanças e dados. Back-end, APIs e nuvem, ensino no {reprograma} e Minas Programam, e experiência no setor financeiro."
+    />
+    <meta name="author" content="Paula Allemand" />
+    <meta name="theme-color" content="#6f1d1b" />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Paula Allemand · Engenheira de Software, Educadora & Finanças"
+    />
+    <meta
+      property="og:description"
+      content="Uma profissional multifacetada entre tecnologia, educação e finanças."
+    />
+    <meta property="og:url" content="https://paulaallemand.com/" />
+    <meta
+      property="og:image"
+      content="https://paulaallemand.com/img/hero/hero.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="shortcut icon" href="img/favicon.png" type="image/x-icon" />
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/media.css" />
+    <link rel="stylesheet" href="css/training.css" />
+  </head>
+
+  <body>
+    <div id="preloader">
+      <div class="jumping-dots">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+    </div>
+
+    <header id="header" class="header">
+      <div class="container container-lg">
+        <div class="header-nav">
+          <a href="#home" class="logo">Paula<span>.</span>Allemand</a>
+          <nav id="nav" class="nav">
+            <ul class="nav-list">
+              <li class="nav-item">
+                <a href="#home" class="nav-link active" data-i18n="nav.home"
+                  >Início</a
+                >
+              </li>
+              <li class="nav-item">
+                <a
+                  href="experience.html"
+                  class="nav-link"
+                  data-i18n="nav.experience"
+                  >Experiência</a
+                >
+              </li>
+              <li class="nav-item">
+                <a href="#feedbacks" class="nav-link" data-i18n="nav.feedbacks"
+                  >Feedbacks</a
+                >
+              </li>
+              <li class="nav-item">
+                <a href="#talks" class="nav-link" data-i18n="nav.talks"
+                  >Palestras</a
+                >
+              </li>
+              <!-- Sem blog publicado ainda — reativar quando existir.
+              <li class="nav-item">
+                <a href="blog.html" class="nav-link" data-i18n="nav.blog"
+                  >Blog</a
+                >
+              </li>
+              -->
+              <li class="nav-item">
+                <a
+                  href="https://www.linkedin.com/in/paulaallemand/"
+                  target="_blank"
+                  rel="noopener"
+                  class="nav-link nav-link-btn"
+                  data-i18n="hero.cta.contact"
+                  >Fale comigo</a
+                >
+              </li>
+              <li class="nav-item">
+                <a href="consultoria/" class="nav-link nav-link-cta"
+                  >Consultoria</a
+                >
+              </li>
+            </ul>
+            <button
+              id="lang-toggle"
+              class="lang-toggle"
+              type="button"
+              aria-label="Ver em inglês"
+            >
+              <img src="img/flags/us.svg" alt="Ver em inglês" />
+            </button>
+            <button id="nav-btn" class="nav-btn">
+              <img id="nav-btn-img" src="img/icons/open.svg" alt="Menu" />
+            </button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section id="home" class="hero">
+        <div class="container container-lg">
+          <div class="hero-row">
+            <div class="hero-content">
+              <span class="hero-greeting" data-i18n="hero.greeting"
+                >Olá, eu sou</span
+              >
+              <h1 class="hero-heading">Paula Allemand</h1>
+              <span class="hero-heading-subtitle" data-i18n="hero.subtitle"
+                >Engenheira de Software · Tecnologia, Finanças e Educação</span
+              >
+              <div class="about-social-list">
+                <div class="social-links-row">
+                  <a
+                    href="https://github.com/paulaisdev"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="GitHub"
+                  >
+                    <img src="img/social_icons/github.svg" alt="GitHub" />
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/paulaallemand/"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="LinkedIn"
+                  >
+                    <img src="img/social_icons/linkedin.svg" alt="LinkedIn" />
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="hero-img">
+              <img
+                src="img/hero/hero.png"
+                alt="Paula Allemand trabalhando no notebook"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <a href="training/index.html" class="training-tab" id="training-tab">
+        <span class="training-tab-label" data-i18n="trainingtab.label"
+          >Trilhas</span
+        >
+        <span class="training-tab-panel">
+          <span class="training-tab-eyebrow" data-i18n="trainingtab.eyebrow"
+            >Novo</span
+          >
+          <span class="training-tab-heading" data-i18n="trainingtab.heading"
+            >O conteúdo dos vídeos, organizado em trilha.</span
+          >
+          <span class="training-tab-cta" data-i18n="trainingtab.cta"
+            >Ver a plataforma de training →</span
+          >
+        </span>
+      </a>
+
+      <section id="about" class="about">
+        <div class="container">
+          <div class="about-title">
+            <p class="section-eyebrow" data-i18n="eyebrow.about">Sobre mim</p>
+          </div>
+          <div class="about-row about-split">
+            <div class="about-lead">
+              <blockquote class="about-quote">
+                <p class="about-quote-text" data-i18n="about.headline.quote">
+                  Tudo que você toca, você transforma. Tudo que você transforma,
+                  transforma você.
+                </p>
+                <p class="about-quote-author" data-i18n="about.headline.author">
+                  — Octavia Butler
+                </p>
+              </blockquote>
+            </div>
+            <div class="about-content">
+              <p class="about-descr" data-i18n-html="about.descr">
+                Sou uma engenheira de software multifacetada, com base sólida em
+                desenvolvimento back-end, design de APIs e computação em nuvem.
+              </p>
+              <div class="about-download-btn">
+                <a
+                  href="docs/Paula-Allemand-Resume.pdf"
+                  target="_blank"
+                  rel="noopener"
+                  class="btn btn-ghost-white"
+                  data-i18n="about.cv"
+                  >Baixar CV</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empresas que impactaram minha carreira — oculto até redesign final
+      <section id="companies" class="companies">
+        <div class="container">
+          <div class="companies-inner">
+            <p class="companies-label" data-i18n="eyebrow.companies">
+              Empresas que impactaram minha carreira
+            </p>
+            <ul class="companies-list">
+              <li class="companies-item">
+                <img src="img/logos/download.png" alt="BTG Pactual" class="company-logo" loading="lazy" />
+              </li>
+              <li class="companies-item">
+                <img src="img/logos/itau.png" alt="Itaú Unibanco" class="company-logo" loading="lazy" />
+              </li>
+              <li class="companies-item">
+                <img src="img/logos/bv.png" alt="Banco BV" class="company-logo" loading="lazy" />
+              </li>
+              <li class="companies-item">
+                <img src="img/logos/tera.png" alt="Tera" class="company-logo" loading="lazy" />
+              </li>
+              <li class="companies-item">
+                <img src="img/logos/reprograma.png" alt="{reprograma}" class="company-logo" loading="lazy" />
+              </li>
+              <li class="companies-item">
+                <img src="img/logos/minas-programam.png" alt="Minas Programam" class="company-logo" loading="lazy" />
+              </li>
+              <li class="companies-item">
+                <img src="img/logos/estacao-hack.png" alt="Estação Hack" class="company-logo" loading="lazy" />
+              </li>
+              <li class="companies-item">
+                <img src="img/logos/usp.png" alt="USP" class="company-logo" loading="lazy" />
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      -->
+
+      <section id="feedbacks" class="feedbacks">
+        <div class="container">
+          <div class="feedbacks-grid">
+            <div class="zoom-window">
+              <div class="zoom-bar">
+                <span class="zoom-dots">
+                  <span class="zoom-dot red"></span>
+                  <span class="zoom-dot yellow"></span>
+                  <span class="zoom-dot green"></span>
+                </span>
+                <span class="zoom-bar-title" data-i18n="feedbacks.window">
+                  Aula ao vivo
+                </span>
+                <span class="zoom-live"
+                  ><span class="zoom-live-dot"></span>LIVE</span
+                >
+              </div>
+              <div class="zoom-chat-head">
+                <img src="img/icons/open.svg" alt="" class="zoom-chat-ico" />
+                <span>Chat</span>
+              </div>
+              <div
+                id="zoom-chat"
+                class="zoom-chat"
+                role="log"
+                aria-label="Mensagens de feedback dos estudantes"
+              ></div>
+            </div>
+
+            <div class="feedbacks-story">
+              <p class="section-eyebrow" data-i18n="eyebrow.feedbacks">
+                Feedbacks
+              </p>
+              <h2 class="carousel-title" data-i18n="feedbacks.title">
+                Ensinar pra mim é acreditar que qualquer um pode alcançar
+                qualquer coisa. Essas mensagens recebi ao fim de algumas aulas
+                que dei.
+              </h2>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="talks" class="carousel-section">
+        <div class="carousel-container">
+          <!-- Bloco esquerdo: narrativa fixa -->
+          <div class="carousel-left">
+            <p class="section-eyebrow" data-i18n="eyebrow.talks">
+              Palestras &amp; Vivências
+            </p>
+            <h2 class="carousel-title" data-i18n="talks.split.title">
+              O que me trouxe até aqui
+            </h2>
+            <p
+              class="carousel-narrative"
+              data-i18n-html="talks.split.narrative"
+            >
+              Desde 2018, atuei como educadora em iniciativas como {reprograma},
+              Minas Programam, Tera e Estação Hack, somando cerca de 100 turmas,
+              entre 4 e 5 mil alunos impactados e mais de 400 aulas ministradas.
+              Ensinar tecnologia — especialmente para pessoas em transição de
+              carreira — me transformou: aprendi a traduzir complexidade e a
+              entender que educação é presença, responsabilidade e construção de
+              autonomia.
+            </p>
+            <div class="carousel-badges">
+              <div class="carousel-badge">
+                <span class="badge-number">4k+</span>
+                <span class="badge-label" data-i18n="talks.badge.students"
+                  >Alunos impactados</span
+                >
+              </div>
+              <div class="carousel-badge">
+                <span class="badge-number">400+</span>
+                <span class="badge-label" data-i18n="talks.badge.classes"
+                  >Aulas ministradas</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloco direito: carousel de fotos -->
+          <div class="carousel-right">
+            <div
+              class="carousel-track"
+              id="talks-track"
+              aria-roledescription="carrossel"
+              aria-label="Palestras e vivências"
+            >
+              <figure
+                class="carousel-slide"
+                data-active
+                role="group"
+                aria-roledescription="slide"
+                aria-label="1 de 8"
+              >
+                <img
+                  src="img/carousel/unesco.png"
+                  alt="UNESCO Teachers Photo Gallery"
+                  class="carousel-slide-img"
+                  loading="lazy"
+                />
+                <figcaption class="carousel-caption">
+                  <p class="slide-label">UNESCO</p>
+                  <p class="slide-desc" data-i18n="featured.unesco.title">
+                    Galeria de Professores da UNESCO
+                  </p>
+                  <a
+                    href="https://www.unesco.org/en/teachers/photo-gallery"
+                    target="_blank"
+                    rel="noopener"
+                    style="
+                      margin-top: 1rem;
+                      color: var(--primary-bg-color);
+                      text-decoration: underline;
+                      font-size: 1.2rem;
+                    "
+                  >
+                    Ver galeria
+                  </a>
+                </figcaption>
+              </figure>
+              <figure
+                class="carousel-slide"
+                role="group"
+                aria-roledescription="slide"
+                aria-label="2 de 8"
+              >
+                <img
+                  src="img/carousel/google-org.png"
+                  alt="When She Rises, We All Rise"
+                  class="carousel-slide-img"
+                  loading="lazy"
+                />
+                <figcaption class="carousel-caption">
+                  <p class="slide-label">Google.org</p>
+                  <p class="slide-desc" data-i18n="featured.google.title">
+                    When She Rises, We All Rise
+                  </p>
+                  <a
+                    href="https://www.youtube.com/watch?v=1SeaQRfk06k"
+                    target="_blank"
+                    rel="noopener"
+                    style="
+                      margin-top: 1rem;
+                      color: var(--primary-bg-color);
+                      text-decoration: underline;
+                      font-size: 1.2rem;
+                    "
+                  >
+                    Assistir no YouTube
+                  </a>
+                </figcaption>
+              </figure>
+              <figure
+                class="carousel-slide"
+                role="group"
+                aria-roledescription="slide"
+                aria-label="3 de 8"
+              >
+                <img
+                  src="img/carousel/masterclass-tera.png"
+                  alt="Paula em uma masterclass na Tera"
+                  class="carousel-slide-img"
+                  loading="lazy"
+                />
+                <figcaption class="carousel-caption">
+                  <p class="slide-label">Masterclass · Tera</p>
+                  <p class="slide-desc" data-i18n="talks.tera.desc">
+                    Aula aberta sobre carreira e back-end para a comunidade.
+                  </p>
+                </figcaption>
+              </figure>
+              <figure
+                class="carousel-slide"
+                role="group"
+                aria-roledescription="slide"
+                aria-label="4 de 8"
+              >
+                <img
+                  src="img/carousel/palestra-programaria.png"
+                  alt="Paula palestrando na PrograMaria"
+                  class="carousel-slide-img"
+                  loading="lazy"
+                />
+                <figcaption class="carousel-caption">
+                  <p class="slide-label">Palestra · PrograMaria</p>
+                  <p class="slide-desc" data-i18n="talks.programaria.desc">
+                    Palestra sobre mulheres e diversidade na tecnologia.
+                  </p>
+                </figcaption>
+              </figure>
+              <figure
+                class="carousel-slide"
+                role="group"
+                aria-roledescription="slide"
+                aria-label="5 de 8"
+              >
+                <img
+                  src="img/carousel/hackathon-inovazl.png"
+                  alt="Paula no hackathon InovaZL"
+                  class="carousel-slide-img"
+                  loading="lazy"
+                />
+                <figcaption class="carousel-caption">
+                  <p class="slide-label">Hackathon · InovaZL</p>
+                  <p class="slide-desc" data-i18n="talks.inovazl.desc">
+                    Mentoria a times no hackathon de inovação da Zona Leste.
+                  </p>
+                </figcaption>
+              </figure>
+              <figure
+                class="carousel-slide"
+                role="group"
+                aria-roledescription="slide"
+                aria-label="6 de 8"
+              >
+                <img
+                  src="img/carousel/turma-eh.png"
+                  alt="Turma da Estação Hack"
+                  class="carousel-slide-img"
+                  loading="lazy"
+                />
+                <figcaption class="carousel-caption">
+                  <p class="slide-label">Turma · Estação Hack</p>
+                  <p class="slide-desc" data-i18n="talks.eh.desc">
+                    Turma de Talentos Digitais Diversos, em parceria com o Itaú.
+                  </p>
+                </figcaption>
+              </figure>
+              <figure
+                class="carousel-slide"
+                role="group"
+                aria-roledescription="slide"
+                aria-label="7 de 8"
+              >
+                <img
+                  src="img/carousel/dpw.png"
+                  alt="Digital Product Week"
+                  class="carousel-slide-img"
+                  loading="lazy"
+                />
+                <figcaption class="carousel-caption">
+                  <p class="slide-label">Digital Product Week</p>
+                  <p class="slide-desc" data-i18n="talks.dpw.desc">
+                    Imersão em produto e tecnologia com a comunidade da Tera.
+                  </p>
+                </figcaption>
+              </figure>
+              <figure
+                class="carousel-slide"
+                role="group"
+                aria-roledescription="slide"
+                aria-label="8 de 8"
+              >
+                <img
+                  src="img/carousel/wf-tech.png"
+                  alt="Encontro WF Tech"
+                  class="carousel-slide-img"
+                  loading="lazy"
+                />
+                <figcaption class="carousel-caption">
+                  <p class="slide-label">WF Tech</p>
+                  <p class="slide-desc" data-i18n="talks.wftech.desc">
+                    Encontro de tecnologia com foco em comunidade e diversidade.
+                  </p>
+                </figcaption>
+              </figure>
+            </div>
+
+            <!-- Navegação -->
+            <button
+              class="carousel-arrow carousel-prev"
+              aria-label="Slide anterior"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+            <button
+              class="carousel-arrow carousel-next"
+              aria-label="Próximo slide"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+            <div class="carousel-dots" role="tablist" aria-label="Slides">
+              <button
+                role="tab"
+                class="carousel-dot"
+                aria-selected="true"
+                aria-label="Slide 1"
+              ></button>
+              <button
+                role="tab"
+                class="carousel-dot"
+                aria-selected="false"
+                aria-label="Slide 2"
+              ></button>
+              <button
+                role="tab"
+                class="carousel-dot"
+                aria-selected="false"
+                aria-label="Slide 3"
+              ></button>
+              <button
+                role="tab"
+                class="carousel-dot"
+                aria-selected="false"
+                aria-label="Slide 4"
+              ></button>
+              <button
+                role="tab"
+                class="carousel-dot"
+                aria-selected="false"
+                aria-label="Slide 5"
+              ></button>
+              <button
+                role="tab"
+                class="carousel-dot"
+                aria-selected="false"
+                aria-label="Slide 6"
+              ></button>
+              <button
+                role="tab"
+                class="carousel-dot"
+                aria-selected="false"
+                aria-label="Slide 7"
+              ></button>
+              <button
+                role="tab"
+                class="carousel-dot"
+                aria-selected="false"
+                aria-label="Slide 8"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Experiência — oculto até redesign final
+      <section id="experience" class="experience">
+        <div class="container">
+          <div class="experience-title">
+            <p class="section-eyebrow" data-i18n="eyebrow.experience">
+              Experiência
+            </p>
+            <h2 class="title" data-i18n="experience.title">
+              Da neurociência aos sistemas críticos do mercado financeiro.
+            </h2>
+          </div>
+
+          <article class="exp-now">
+            <span class="exp-now-year" aria-hidden="true">2025</span>
+            <div class="exp-now-body">
+              <span class="exp-now-badge">
+                <span class="exp-now-dot"></span
+                ><span data-i18n="exp.now.label">Agora</span>
+              </span>
+              <h3 class="exp-now-role">
+                <span class="exp-now-company">BTG Pactual</span>
+                <span class="exp-now-sep">·</span>
+                <span data-i18n="exp.btg.role">Software Analyst</span>
+              </h3>
+              <p class="exp-now-desc" data-i18n="exp.btg.desc">
+                Atuo na área de Seguros — soluções para seguradoras,
+                resseguradoras e times de vendas — participando de todo o ciclo
+                de sistemas críticos no setor regulado pela SUSEP.
+              </p>
+              <ul class="exp-now-stack" aria-label="Tecnologias">
+                <li>Java</li>
+                <li>Spring Boot</li>
+                <li>Quarkus</li>
+                <li>Python</li>
+                <li>Kafka</li>
+                <li>PostgreSQL</li>
+                <li>AWS</li>
+                <li>Kubernetes</li>
+              </ul>
+            </div>
+          </article>
+
+          <div class="experience-cta">
+            <a
+              href="experience.html"
+              class="btn btn-white"
+              data-i18n="experience.cta"
+              >Ver trajetória completa</a
+            >
+          </div>
+        </div>
+      </section>
+      -->
+
+      <!-- PROJETOS: ocultos até ficarem prontos. Reabrir removendo este comentário.
+    <section id="projects" class="projects">
+      <div class="container container-lg">
+        <div class="projects-title">
+          <h2 class="title" data-i18n="projects.title">Projetos</h2>
+        </div>
+        <div class="project-grid">
+          <article class="project-card" data-aos="fade-up">
+            <span class="project-bar bg-purple"></span>
+            <h3 class="project-card-title" data-i18n="projects.trilha.title">Trilha</h3>
+            <p class="project-card-desc" data-i18n="projects.trilha.desc">
+              Plataforma modular de microaprendizagem (Expo / React Native).
+            </p>
+          </article>
+          <article class="project-card" data-aos="fade-up" data-aos-delay="100">
+            <span class="project-bar bg-green"></span>
+            <h3 class="project-card-title" data-i18n="projects.fin.title">Plataforma Financeira</h3>
+            <p class="project-card-desc" data-i18n="projects.fin.desc">
+              Back-end e fluxos de dados para produtos do setor financeiro.
+            </p>
+          </article>
+          <article class="project-card" data-aos="fade-up" data-aos-delay="200">
+            <span class="project-bar bg-blue"></span>
+            <h3 class="project-card-title" data-i18n="projects.bv.title">Baixada Vacinada</h3>
+            <p class="project-card-desc" data-i18n="projects.bv.desc">
+              Projeto de dados e impacto social acompanhando indicadores de saúde.
+            </p>
+          </article>
+          <article class="project-card" data-aos="fade-up" data-aos-delay="300">
+            <span class="project-bar bg-orange"></span>
+            <h3 class="project-card-title" data-i18n="projects.travel.title">Travel Mapper</h3>
+            <p class="project-card-desc" data-i18n="projects.travel.desc">
+              Gerador de roteiros de viagem com IA (Python / LangChain).
+            </p>
+          </article>
+        </div>
+        <div class="projects-cta">
+          <a
+            href="https://github.com/paulaisdev"
+            target="_blank"
+            rel="noopener"
+            class="btn btn-white"
+            data-i18n="projects.cta"
+            >Ver no GitHub</a
+          >
+        </div>
+      </div>
+    </section>
+    -->
+      <!-- /PROJETOS -->
+
+      <!-- BRANDS: seção removida — logos agora ficam na strip de comunidades dentro de #expertise -->
+
+      <footer class="footer">
+        <div class="container">
+          <div class="footer-row">
+            <h2 class="footer-cta" data-i18n="footer.cta">
+              Bora construir algo incrível?
+            </h2>
+            <a
+              href="https://www.linkedin.com/in/paulaallemand/"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-red"
+              data-i18n="footer.contact"
+              >Fale comigo</a
+            >
+            <div class="social-links-row footer-social">
+              <a
+                href="https://github.com/paulaisdev"
+                target="_blank"
+                rel="noopener"
+                aria-label="GitHub"
+              >
+                <img src="img/social_icons/github.svg" alt="GitHub" />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/paulaallemand/"
+                target="_blank"
+                rel="noopener"
+                aria-label="LinkedIn"
+              >
+                <img src="img/social_icons/linkedin.svg" alt="LinkedIn" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      <a href="#main-content" class="skip-link" data-i18n="a11y.skip"
+        >Pular para o conteúdo</a
+      >
+    </main>
+
+    <div id="goToTop" class="goToTop">
+      <a href="#home" aria-label="Voltar ao topo">
+        <img src="img/icons/arrow_up.svg" alt="Voltar ao topo" />
+      </a>
+    </div>
+
+    <script src="js/feedbacks.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

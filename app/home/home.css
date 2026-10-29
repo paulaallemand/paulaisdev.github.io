@@ -1,0 +1,1276 @@
+@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap");
+
+/* ==========================================================================
+   Home v2 (revisão de layout, 29/10/26)
+   Um arquivo, uma definição por seletor. Ordem:
+   1 tokens  2 base  3 cabeçalho e menu  4 botões  5 tela e quadro
+   6 tipografia  7 cenas (hero, trabalho, trajetória, experiências, feedbacks, fim)
+   8 versão acessível  9 movimento reduzido  10 responsivo (tablet e mobile)
+   Escala de espaço em múltiplos de 8. Nenhum número solto fora dos tokens.
+   ========================================================================== */
+
+/* 1. Tokens */
+.hv {
+  --bg: #f6f6f4;
+  --ink: #1a1a1a;
+  --muted: #4a4a4a;
+  --red: #d4332f;
+  --red-text: #c42a27;
+  --red-btn: #b92a27;
+  --line: #e4e4e0;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 16px;
+  --s-4: 24px;
+  --s-5: 32px;
+  --s-6: 48px;
+  --s-7: 64px;
+  --s-8: 96px;
+
+  --stroke: 1.5px;
+  --radius-card: 22px;
+  --header-h: 72px;
+  --gutter: clamp(12px, 4vw, 64px);
+  --gap: clamp(48px, 6vw, 96px);
+  --copy-w: 680px;
+  --top-pad: clamp(24px, 5vh, 56px);
+  /* Quadro 9:16: cabe na altura útil da janela, no máximo 569 px */
+  --stage-h: clamp(380px, calc(100vh - var(--header-h) - var(--top-pad) - var(--s-5)), 569px);
+  --stage-w: calc(var(--stage-h) * 0.5625);
+  /* Baralho: a carta cresce e encolhe com a altura da janela */
+  --card-h: clamp(300px, 44vh, 372px);
+  --card-w: calc(var(--card-h) * 0.742);
+  --fan-x: 72px;
+  --fan-y: 44px;
+
+  position: relative;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Quicksand", system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.4;
+  /* clip (não hidden): hidden cria contêiner de rolagem e quebra o cabeçalho fixo */
+  overflow-x: clip;
+}
+.hv.is-simple {
+  --bg: #ffffff;
+}
+
+/* 2. Base
+   Resets com :where(): especificidade zero. Sem isso, `.hv p { margin: 0 }` vence `.hv-h2 { margin-bottom }`
+   e anula em silêncio toda margem definida por classe (foi a causa dos elementos colados). */
+:where(.hv) *,
+:where(.hv) *::before,
+:where(.hv) *::after {
+  box-sizing: border-box;
+}
+:where(.hv) a {
+  color: inherit;
+}
+:where(.hv) img {
+  display: block;
+  max-width: 100%;
+}
+:where(.hv) p,
+:where(.hv) h1,
+:where(.hv) h2 {
+  margin: 0;
+}
+:where(.hv) ul,
+:where(.hv) ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.hv) button {
+  font: inherit;
+  color: inherit;
+}
+.hv :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Uma rolagem, uma tela: só quando a tela inteira cabe na janela */
+@media (min-width: 1024px) and (min-height: 641px) {
+  html.hv-snap {
+    scroll-snap-type: y mandatory;
+  }
+  .hv-scene {
+    scroll-snap-align: start;
+  }
+}
+
+.hv-skip {
+  position: absolute;
+  left: var(--s-3);
+  top: -100px;
+  z-index: 100;
+  padding: 12px var(--s-3);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+.hv-skip:focus {
+  top: var(--s-3);
+}
+
+.hv-a11y {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+  padding: var(--s-3) var(--gutter);
+  background: #fff;
+  border-bottom: var(--stroke) solid var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.hv-a11y div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* 3. Cabeçalho e menu */
+.hv-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  height: var(--header-h);
+  padding: 0 var(--gutter);
+  background: var(--bg);
+}
+.hv-logo {
+  font-size: 22px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.hv-logo span {
+  color: var(--red-text);
+}
+.hv-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.hv-lang {
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+}
+.hv-lang a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 44px;
+  text-decoration: none;
+}
+.hv-lang a[aria-current="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+.hv-lang span {
+  color: var(--muted);
+}
+
+.hv-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-3) var(--gutter) var(--s-5);
+  overflow: auto;
+  background: #000;
+  color: #fff;
+}
+.hv-menu-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: var(--header-h);
+}
+.hv-menu ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.hv-menu a {
+  display: inline-block;
+  font-size: clamp(36px, min(8vw, 10.5vh), 96px);
+  font-weight: 700;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.hv-menu a:hover,
+.hv-menu a:focus-visible {
+  color: #ff6b68;
+}
+.hv-menu :focus-visible {
+  outline-color: #fff;
+}
+
+/* 4. Botões */
+.hv .hv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--s-2) 20px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.hv .hv-btn:hover,
+.hv .hv-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.hv .hv-btn-red {
+  background: var(--red-btn);
+  border-color: var(--red-btn);
+  color: #fff;
+}
+.hv .hv-btn-red:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.hv .hv-menu-close {
+  border-color: #fff;
+  color: #fff;
+}
+.hv .hv-menu-close:hover {
+  background: #fff;
+  color: #000;
+}
+.hv-dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--s-2);
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.hv-btn[aria-pressed="true"] .hv-dot {
+  background: var(--red);
+  border-color: var(--red);
+}
+.hv-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+.hv .hv-cv {
+  position: fixed;
+  right: var(--s-4);
+  bottom: var(--s-4);
+  z-index: 60;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+/* 5. Tela e quadro */
+.hv-scene {
+  position: relative;
+}
+.hv-screen {
+  display: grid;
+  grid-template-columns: var(--stage-w) minmax(0, var(--copy-w));
+  justify-content: center;
+  align-items: start;
+  align-content: center;
+  column-gap: var(--gap);
+  min-height: 100vh;
+  padding: calc(var(--header-h) + var(--top-pad)) var(--gutter) var(--s-5);
+}
+#topo .hv-screen,
+#contato .hv-screen {
+  align-items: center;
+}
+.hv-frame-col {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+}
+#topo .hv-frame-col,
+#contato .hv-frame-col {
+  align-self: center;
+}
+.hv-copy {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  width: 100%;
+}
+.hv-stage {
+  position: relative;
+  width: var(--stage-w);
+  height: var(--stage-h);
+}
+.hv-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #111;
+  box-shadow: 0 0 0 var(--stroke) var(--ink);
+}
+.hv-video,
+.hv-still {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* O still fica atrás do vídeo: nunca aparece quadro preto antes do primeiro frame */
+.hv-still-bg {
+  position: absolute;
+  inset: 0;
+}
+.hv-video {
+  position: relative;
+  z-index: 1;
+}
+.hv-rec {
+  position: absolute;
+  top: 20px;
+  left: 38px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--s-1) 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.hv-rec::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+}
+.hv-clock {
+  position: absolute;
+  left: 38px;
+  bottom: 18px;
+  z-index: 6;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.04em;
+}
+.hv-c {
+  position: absolute;
+  z-index: 4;
+  width: 18px;
+  height: 18px;
+  border: 0 solid #fff;
+}
+.hv-c-tl { top: 12px; left: 12px; border-top-width: 3px; border-left-width: 3px; }
+.hv-c-tr { top: 12px; right: 12px; border-top-width: 3px; border-right-width: 3px; }
+.hv-c-bl { bottom: 12px; left: 12px; border-bottom-width: 3px; border-left-width: 3px; }
+.hv-c-br { bottom: 12px; right: 12px; border-bottom-width: 3px; border-right-width: 3px; }
+
+/* Decorativos: ficam na faixa entre o quadro e a janela, nunca sobre a coluna de texto */
+.hv-block {
+  position: absolute;
+  left: -16px;
+  bottom: -16px;
+  z-index: 1;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  background: var(--ink);
+  transform: translate(calc(var(--p, 0) * 40%), calc(var(--p, 0) * -12%));
+}
+.hv-shape {
+  position: absolute;
+  top: 40px;
+  right: -24px;
+  z-index: 3;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--red);
+  /* entra por cima (sob o cabeçalho): nunca atravessa a coluna de texto */
+  transform: translate(0, calc((1 - var(--p, 0)) * -140px));
+}
+.hv-chip {
+  position: absolute;
+  z-index: 5;
+  padding: 6px 12px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+}
+.hv-chip-1 {
+  left: -24px;
+  top: 120px;
+  transform: translate(calc((1 - var(--p, 0)) * -150px), calc(var(--p, 0) * -60px));
+}
+.hv-chip-2 {
+  right: -28px;
+  bottom: 90px;
+  transform: translate(0, calc((1 - var(--p, 0)) * 140px));
+}
+/* Símbolos por seção. Nas cenas em que o símbolo ocupa o canto inferior, a etiqueta sobe para não bater nele */
+.hv-sym-work .hv-chip-2,
+.hv-sym-fb .hv-chip-2 {
+  bottom: 190px;
+}
+.hv-sym-work .hv-shape {
+  top: auto;
+  right: -24px;
+  bottom: 70px;
+  width: 124px;
+  height: 88px;
+  border: 8px solid var(--red);
+  border-radius: 10px;
+  background: transparent;
+  transform: translate(calc((var(--p, 0) - 1) * 220px), calc(var(--p, 0) * 40px));
+}
+.hv-sym-path .hv-shape {
+  background: transparent;
+  border: 12px solid var(--red);
+  transform: translate(0, calc((1 - var(--p, 0)) * 280px));
+}
+.hv-sym-talk .hv-shape {
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: translate(calc((1 - var(--p, 0)) * -120px), 0);
+}
+.hv-sym-fb .hv-shape {
+  top: auto;
+  bottom: 70px;
+  width: 124px;
+  height: 84px;
+  border-radius: 40px 40px 40px 8px;
+  transform: translate(0, calc((1 - var(--p, 0)) * 160px));
+}
+.hv-sym-end .hv-shape {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 40px;
+  font-weight: 700;
+  transform: rotate(calc(var(--p, 0) * 200deg));
+}
+.hv-sym-end .hv-shape::after {
+  content: "→";
+}
+.hv.is-full #contato .hv-shape {
+  translate: calc(var(--mx, 0) * 28px) calc(var(--my, 0) * 28px);
+  transition: translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* 6. Tipografia */
+.hv-h1 {
+  font-size: clamp(40px, 5.6vw, 80px);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.hv-h2 {
+  margin-bottom: var(--s-4);
+  font-size: clamp(36px, 3.6vw, 52px);
+  line-height: 1.05;
+  font-weight: 700;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.hv-name {
+  margin-top: var(--s-4);
+  font-size: 28px;
+  font-weight: 700;
+}
+.hv-role {
+  margin-top: var(--s-2);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* 7a. Trabalho: pastas */
+.hv-folders > li {
+  border-top: var(--stroke) solid var(--ink);
+}
+.hv-folders > li:last-child {
+  border-bottom: var(--stroke) solid var(--ink);
+}
+.hv .hv-folder-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 72px;
+  padding: var(--s-2) var(--s-2) var(--s-2) 0;
+  border: 0;
+  background: none;
+  font-size: 30px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.hv-folder-ico {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 26px;
+  border-radius: 4px;
+  background: var(--ink);
+}
+.hv-folder-ico::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 0;
+  width: 14px;
+  height: 8px;
+  border-radius: 3px 3px 0 0;
+  background: var(--ink);
+}
+.hv-folder-sign {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  font-size: 30px;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+.hv-folder-btn[aria-expanded="true"] .hv-folder-sign {
+  transform: rotate(45deg);
+}
+.hv-folder-panel {
+  padding: 0 0 var(--s-3) calc(34px + var(--s-3));
+  font-size: 18px;
+  color: var(--muted);
+}
+.hv-folder-panel li {
+  padding: var(--s-1) 0;
+}
+.hv-folder-panel p {
+  margin-top: var(--s-2);
+}
+.hv-folder-panel a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+/* 7b. Trajetória: mapa de metrô */
+.hv-metro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  --chip-h: clamp(56px, 8vh, 72px);
+}
+.hv-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.hv-row::before {
+  content: "";
+  position: absolute;
+  top: 13.5px;
+  left: 15px;
+  right: calc(33.333% - 15px);
+  height: 3px;
+  background: var(--ink);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left center;
+}
+.hv-st {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-6) var(--s-3) 0 0;
+}
+.hv-node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  border: 5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+.hv-st.is-end .hv-node {
+  border-color: var(--red);
+  background: var(--red);
+}
+.hv-chip-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--chip-h);
+  padding: var(--s-2) 14px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+}
+.hv-chip-logo img {
+  height: 70%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.hv-chip-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--chip-h);
+  padding: var(--s-2) 14px;
+  border: var(--stroke) solid var(--red);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--red-text);
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+.hv-note {
+  font-size: 14px;
+  color: var(--muted);
+}
+.hv-partners-label {
+  margin-top: var(--s-5);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hv-partner-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+  margin-top: var(--s-3);
+}
+.hv-partner-row img {
+  height: 40px;
+  width: auto;
+  max-width: 150px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transition: filter 0.2s;
+}
+.hv-partner-row img:hover {
+  filter: grayscale(1);
+}
+
+/* 7c. Experiências: números e baralho */
+.hv-stats {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) clamp(24px, 4vw, 56px);
+  margin-bottom: var(--s-4);
+}
+.hv-stat-n {
+  font-size: clamp(44px, 7vh, 64px);
+  font-weight: 700;
+  line-height: 1;
+}
+.hv-stat-l {
+  margin-top: var(--s-2);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--muted);
+}
+/* O baralho reserva no fluxo a área das cartas de trás (leque para cima e para a direita) */
+.hv-deck {
+  position: relative;
+  width: calc(var(--card-w) + var(--fan-x));
+  height: calc(var(--card-h) + var(--fan-y) + 10px);
+  cursor: grab;
+  touch-action: pan-y;
+}
+.hv-deck.is-dragging {
+  cursor: grabbing;
+}
+.hv-card {
+  position: absolute;
+  top: var(--fan-y);
+  left: 0;
+  width: var(--card-w);
+  height: var(--card-h);
+  margin: 0;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-card);
+  background: #fff;
+  box-shadow: 4px 4px 0 var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.4s ease;
+}
+.hv-deck.is-dragging .hv-card {
+  transition: none;
+}
+.hv-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hv-card.is-front:hover .hv-card-inner {
+  transform: rotateY(180deg);
+}
+.hv-card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--s-2);
+  border-radius: calc(var(--radius-card) - 2px);
+  background: #fff;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.hv-card-front {
+  justify-content: space-between;
+  padding: var(--s-4);
+}
+.hv-card-no {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--red-text);
+}
+.hv-card-title {
+  font-size: clamp(22px, calc(var(--card-w) * 0.115), 34px);
+  line-height: 1.1;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.hv-card-hint {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.hv-card-back {
+  transform: rotateY(180deg);
+}
+.hv-card-back img {
+  flex: 1 1 0;
+  min-height: 72px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.hv-card-cap {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-2) 0;
+}
+.hv-card-cap strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1.2;
+}
+.hv-card-cap span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.hv-card-cap a {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 36px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  text-underline-offset: 4px;
+}
+.hv-deck-ctrl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+@media (min-width: 1024px) {
+  #palestras .hv-copy {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--s-6);
+    align-items: start;
+    justify-content: start;
+  }
+  #palestras .hv-h2,
+  #palestras .hv-deck-ctrl {
+    grid-column: 1 / -1;
+  }
+  #palestras .hv-stats {
+    flex-direction: column;
+    gap: var(--s-4);
+    margin-bottom: 0;
+  }
+}
+
+/* 7d. Feedbacks: chat */
+.hv-chat {
+  width: 100%;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 18px;
+  background: #fff;
+  overflow: hidden;
+}
+.hv-chat-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px var(--s-3);
+  border-bottom: var(--stroke) solid var(--ink);
+  font-weight: 700;
+}
+.hv-dots {
+  display: inline-flex;
+  gap: var(--s-1);
+}
+.hv-dots i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.hv-dots i:nth-child(2) { background: var(--red); }
+.hv-dots i:nth-child(3) { background: #8a8a86; }
+.hv-live {
+  margin-left: auto;
+  padding: var(--s-1) 10px;
+  border-radius: 999px;
+  background: var(--red-btn);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.hv-chat-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--s-3);
+  height: clamp(240px, calc(100vh - 300px), 480px);
+  padding: var(--s-3) var(--s-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) #ececea;
+}
+.hv-chat-body::-webkit-scrollbar {
+  width: 10px;
+}
+.hv-chat-body::-webkit-scrollbar-track {
+  background: #ececea;
+  border-radius: 99px;
+}
+.hv-chat-body::-webkit-scrollbar-thumb {
+  background: var(--ink);
+  border: 2px solid #ececea;
+  border-radius: 99px;
+}
+.hv-chat-body:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
+}
+.hv-msg {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 12px;
+  animation: hv-in 0.35s ease both;
+}
+@keyframes hv-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.hv-msg > div {
+  min-width: 0;
+}
+.hv-av {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.hv-av-0 { background: var(--ink); }
+.hv-av-1 { background: var(--red-btn); }
+.hv-av-2 { background: #5f5f5b; }
+.hv-msg-head {
+  font-size: 14px;
+  color: var(--muted);
+}
+.hv-msg-head strong {
+  color: var(--ink);
+}
+.hv-msg > div > p:last-child {
+  margin-top: var(--s-1);
+  padding: var(--s-2) 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: #f1f1ee;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+/* 7e. Fim */
+.hv-social {
+  display: flex;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+.hv-social a {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.hv-social img {
+  width: 26px;
+  height: 26px;
+  filter: invert(1);
+}
+
+/* 8. Versão acessível: sem movimento, sem sticky, sem leque */
+.hv.is-simple .hv-screen {
+  min-height: 100vh;
+  align-items: start;
+}
+.hv.is-simple *,
+.hv.is-simple *::before,
+.hv.is-simple *::after {
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+}
+.hv.is-simple .hv-frame {
+  box-shadow: 0 0 0 var(--stroke) var(--ink) !important;
+}
+.hv.is-simple .hv-block,
+.hv.is-simple .hv-shape,
+.hv.is-simple .hv-chip,
+.hv.is-simple .hv-row::before {
+  transform: none !important;
+  translate: none !important;
+}
+.hv.is-simple .hv-deck {
+  width: min(100%, 360px);
+  height: auto;
+  cursor: auto;
+}
+.hv.is-simple .hv-card {
+  position: relative;
+  top: auto;
+  width: 100%;
+  height: auto;
+  transform: none !important;
+  box-shadow: 4px 4px 0 var(--ink) !important;
+}
+.hv.is-simple .hv-card:not(.is-front) {
+  display: none;
+}
+.hv.is-simple .hv-card-inner {
+  height: auto;
+  transform: none !important;
+}
+.hv.is-simple .hv-card-front {
+  display: none;
+}
+.hv.is-simple .hv-card-back {
+  position: static;
+  height: auto;
+  overflow: visible;
+  transform: none;
+}
+.hv.is-simple .hv-card-back img {
+  flex: none;
+  height: 220px;
+}
+.hv.is-simple .hv-card-cap strong,
+.hv.is-simple .hv-card-cap span {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.hv.is-simple .hv-chat-body {
+  height: auto;
+  max-height: 70vh;
+}
+
+/* Telas sem hover: a carta da frente já mostra foto e descrição */
+@media (hover: none) {
+  .hv-card.is-front .hv-card-inner {
+    transform: rotateY(180deg);
+  }
+}
+
+/* 9. Movimento reduzido do sistema: entra direto na versão acessível (ver componente) */
+@media (prefers-reduced-motion: reduce) {
+  .hv *,
+  .hv *::before,
+  .hv *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 10. Responsivo */
+
+/* Janela baixa em tela larga: a tela deixa de ser uma página só e passa a rolar normalmente */
+@media (min-width: 1024px) and (max-height: 640px) {
+  .hv {
+    --stage-h: 380px;
+    --card-h: 300px;
+  }
+}
+
+/* Largura média: menos folga entre colunas */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .hv .hv-folder-btn {
+    font-size: 26px;
+  }
+}
+
+/* Tablet e mobile: texto em cima, quadro compacto fixo embaixo, à esquerda (o botão de CV fica à direita) */
+@media (max-width: 1023px) {
+  .hv {
+    --stage-h: clamp(220px, 30svh, 300px);
+    --card-h: 324px;
+    --top-pad: var(--s-4);
+  }
+  .hv-header {
+    gap: var(--s-2);
+  }
+  .hv-logo {
+    font-size: 20px;
+  }
+  .hv .hv-btn {
+    padding: var(--s-2) var(--s-3);
+    font-size: 15px;
+  }
+  .hv-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 100svh;
+    padding: calc(var(--header-h) + var(--top-pad)) var(--gutter) 0;
+  }
+  #topo .hv-screen,
+  #contato .hv-screen {
+    align-items: stretch;
+  }
+  .hv-copy {
+    padding-bottom: var(--s-6);
+  }
+  .hv-frame-col {
+    align-self: stretch;
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    justify-content: flex-start;
+    margin: auto calc(var(--gutter) * -1) 0;
+    padding: var(--s-3) var(--gutter) var(--s-3) calc(var(--gutter) + var(--s-3));
+    background: var(--bg);
+  }
+  .hv-chip-1 {
+    left: -12px;
+    top: 28%;
+  }
+  .hv-chip-2 {
+    right: -16px;
+    bottom: 22%;
+  }
+  .hv-shape {
+    width: 64px;
+    height: 64px;
+    top: 24px;
+    right: -16px;
+  }
+  .hv-sym-work .hv-shape,
+  .hv-sym-fb .hv-shape {
+    width: 84px;
+    height: 58px;
+    right: -16px;
+    bottom: 40px;
+  }
+  .hv-sym-work .hv-shape {
+    border-width: 6px;
+  }
+  .hv-sym-path .hv-shape {
+    border-width: 8px;
+  }
+  .hv .hv-folder-btn {
+    min-height: 64px;
+    font-size: 24px;
+  }
+  .hv-folder-panel {
+    font-size: 17px;
+  }
+  .hv-name {
+    font-size: 24px;
+  }
+  .hv-role {
+    font-size: 18px;
+  }
+  .hv-ctas {
+    margin-top: var(--s-5);
+  }
+  .hv-chat-body {
+    height: 360px;
+  }
+  .hv-card-cap a {
+    min-height: 44px;
+  }
+  .hv .hv-cv {
+    right: var(--s-3);
+    bottom: var(--s-3);
+  }
+  .hv-menu a {
+    font-size: clamp(36px, 11vw, 64px);
+  }
+}
+
+/* Mobile: metrô vertical, uma estação por linha */
+@media (max-width: 640px) {
+  .hv-metro {
+    gap: 0;
+  }
+  .hv-row {
+    grid-template-columns: 1fr;
+  }
+  .hv-row::before {
+    display: none;
+  }
+  .hv-st {
+    padding: 0 0 var(--s-4) calc(30px + var(--s-3));
+  }
+  .hv-st::before {
+    content: "";
+    position: absolute;
+    top: 15px;
+    bottom: 0;
+    left: 13.5px;
+    width: 3px;
+    background: var(--ink);
+  }
+  .hv-st:last-child::before {
+    display: none;
+  }
+  .hv-row:not(:last-child) .hv-st:last-child::before {
+    display: block;
+  }
+  .hv-node {
+    top: 0;
+    left: 0;
+  }
+  .hv-st .hv-chip-logo,
+  .hv-st .hv-chip-text {
+    width: auto;
+    min-width: 160px;
+    max-width: 100%;
+    align-self: flex-start;
+  }
+  .hv-stats {
+    gap: var(--s-3) var(--s-4);
+  }
+  .hv-deck-ctrl {
+    gap: var(--s-2);
+  }
+}
+
+/* Cabeçalho apertado: rótulo do botão acessível vira só o indicador */
+@media (max-width: 520px) {
+  .hv-logo {
+    font-size: 16px;
+  }
+  .hv-btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .hv-actions .hv-btn[aria-pressed] {
+    width: 44px;
+    padding: 0;
+  }
+  .hv-actions .hv-btn[aria-pressed] .hv-dot {
+    margin-right: 0;
+  }
+}

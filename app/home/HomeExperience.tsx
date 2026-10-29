@@ -1,0 +1,758 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent } from "react";
+import { FEEDBACKS } from "@/lib/feedbacks";
+import { homeCopy, partners, talkPhotos, type HomeLocale } from "./copy";
+import "./home.css";
+
+const PREF_KEY = "hv-simple";
+const BANNER_KEY = "hv-banner";
+const LINKEDIN = "https://www.linkedin.com/in/paulaallemand/";
+const GITHUB = "https://github.com/paulaisdev";
+
+type SceneKey = "hero" | "work" | "path" | "talk" | "fb" | "end";
+const SCENES: SceneKey[] = ["hero", "work", "path", "talk", "fb", "end"];
+
+const CLIPS: Record<SceneKey, string> = {
+  hero: "/media/hero-scrub.mp4",
+  work: "/media/work-scrub.mp4",
+  path: "/media/path-scrub.mp4",
+  talk: "/media/talk-scrub.mp4",
+  fb: "/media/fb-scrub.mp4",
+  end: "/media/end-scrub.mp4",
+};
+
+const STILLS: Record<SceneKey, string> = {
+  hero: "/media/still-hero.webp",
+  work: "/media/still-work.webp",
+  path: "/media/still-path.webp",
+  talk: "/media/still-talk.webp",
+  fb: "/media/still-fb.webp",
+  end: "/media/still-end.webp",
+};
+
+// Símbolos geométricos e etiquetas mudam por seção (regra de 28/10/26).
+// Ritmo de leitura: cerca de 265 ms por palavra (cerca de 225 palavras por minuto).
+const WORD_MS = 265;
+const FB_DWELL_MS = 10000;
+// Cenas cujo clipe toca em velocidade natural e segura o último quadro (as demais esticam o clipe no tempo da tela).
+// Trilhas ainda está no layout antigo e fora do ar; religar quando for refatorada.
+const TRAINING_LIVE = false;
+
+const REALTIME: Partial<Record<SceneKey, boolean>> = { fb: true };
+
+function fmt(ms: number) {
+  const s = Math.floor(ms / 1000);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+const CHIPS: Record<SceneKey, [string, string]> = {
+  hero: ["{ }", "</>"],
+  work: ["ls -la", "src/"],
+  path: ["git log", "--oneline"],
+  talk: ["fn()", "=>"],
+  fb: ["ok?", "ao vivo"],
+  end: ["fim", "ok"],
+};
+
+function initials(name: string) {
+  const parts = name.replace(/[()]/g, "").trim().split(/\s+/);
+  const first = parts[0]?.[0] ?? "";
+  const last = parts.length > 1 ? parts[parts.length - 1]?.[0] ?? "" : "";
+  return (first + last).toUpperCase();
+}
+
+// Título estático (a animação por palavra foi cancelada em 29/10/26).
+function Title({ as: Tag, className, text }: { as: "h1" | "h2"; className: string; text: string }) {
+  return <Tag className={className}>{text}</Tag>;
+}
+
+type FrameProps = {
+  scene: SceneKey;
+  simple: boolean;
+  onVideo: (scene: SceneKey, el: HTMLVideoElement | null) => void;
+  active: number;
+  clock: string;
+};
+
+// Moldura vertical de câmera. Decorativa: aria-hidden.
+function Frame({ scene, simple, onVideo, active, clock }: FrameProps) {
+  return (
+    <div className="hv-frame-col" aria-hidden="true">
+      <div className={`hv-stage hv-sym-${scene}`}>
+        <span className="hv-block" />
+        <span className="hv-shape" />
+        <div className="hv-frame">
+          {simple ? (
+            <img className="hv-still" src={STILLS[scene]} alt="" />
+          ) : (
+            <>
+              <img className="hv-still hv-still-bg" src={STILLS[scene]} alt="" />
+              <video
+                ref={(el) => onVideo(scene, el)}
+                className="hv-video"
+                src={CLIPS[scene]}
+                muted
+                playsInline
+                preload={scene === "hero" ? "auto" : "none"}
+                tabIndex={-1}
+                onLoadedMetadata={() => window.dispatchEvent(new Event("scroll"))}
+              />
+            </>
+          )}
+          <span className="hv-rec">REC</span>
+          {!simple && SCENES.indexOf(scene) === active && <span className="hv-clock">{clock}</span>}
+          <span className="hv-c hv-c-tl" />
+          <span className="hv-c hv-c-tr" />
+          <span className="hv-c hv-c-bl" />
+          <span className="hv-c hv-c-br" />
+        </div>
+        <span className="hv-chip hv-chip-1">{CHIPS[scene][0]}</span>
+        <span className="hv-chip hv-chip-2">{CHIPS[scene][1]}</span>
+      </div>
+    </div>
+  );
+}
+
+export default function HomeExperience({ locale }: { locale: HomeLocale }) {
+  const t = homeCopy[locale];
+  const [ready, setReady] = useState(false);
+  const [simple, setSimple] = useState(false);
+  const [bannerOpen, setBannerOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [openFolder, setOpenFolder] = useState<number | null>(0);
+  const [deck, setDeck] = useState(0);
+  const [fbStarted, setFbStarted] = useState(false);
+  const [shown, setShown] = useState(0);
+  const [dx, setDx] = useState(0);
+  const drag = useRef<{ x: number } | null>(null);
+  const movedRef = useRef(false);
+  const [active, setActive] = useState(0);
+  const [clockText, setClockText] = useState("00:00 / 00:04");
+  const activeRef = useRef(0);
+  const elapsedRef = useRef(0);
+  const holdRef = useRef(0);
+  const dwellRef = useRef<Partial<Record<SceneKey, number>>>({});
+  const chatBodyRef = useRef<HTMLDivElement>(null);
+  const hold = (delta: number) => {
+    holdRef.current = Math.max(0, holdRef.current + delta);
+  };
+
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const menuCloseRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const videos = useRef<Partial<Record<SceneKey, HTMLVideoElement | null>>>({});
+  const scenes = useRef<Partial<Record<SceneKey, HTMLElement | null>>>({});
+
+  const setScene = (key: SceneKey) => (el: HTMLElement | null) => {
+    scenes.current[key] = el;
+  };
+  const onVideo = (key: SceneKey, el: HTMLVideoElement | null) => {
+    videos.current[key] = el;
+  };
+
+  // Preferências: localStorage (com try/catch) e sinais do sistema.
+  useEffect(() => {
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem(PREF_KEY);
+    } catch {
+      stored = null;
+    }
+    let on = false;
+    if (stored === "1") on = true;
+    else if (stored === "0") on = false;
+    else
+      on =
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        window.matchMedia("(prefers-contrast: more)").matches ||
+        window.matchMedia("(forced-colors: active)").matches;
+    setSimple(on);
+
+    let dismissed = false;
+    try {
+      dismissed = window.sessionStorage.getItem(BANNER_KEY) === "closed";
+    } catch {
+      dismissed = false;
+    }
+    setBannerOpen(!dismissed);
+    setReady(true);
+  }, []);
+
+  const chooseSimple = (value: boolean) => {
+    setSimple(value);
+    try {
+      window.localStorage.setItem(PREF_KEY, value ? "1" : "0");
+    } catch {
+      /* armazenamento indisponível: segue sem lembrar */
+    }
+  };
+
+  const dismissBanner = () => {
+    setBannerOpen(false);
+    try {
+      window.sessionStorage.setItem(BANNER_KEY, "closed");
+    } catch {
+      /* ignora */
+    }
+  };
+
+  // Scroll-snap só na versão completa.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("hv-snap", !simple);
+    return () => root.classList.remove("hv-snap");
+  }, [simple]);
+
+  // Vídeos sob demanda (hv-preload): a tela atual e a próxima carregam; as demais esperam.
+  useEffect(() => {
+    if (simple) return;
+    [active, active + 1].forEach((idx) => {
+      const v = videos.current[SCENES[idx]];
+      if (v && v.preload !== "auto") {
+        v.preload = "auto";
+        if (v.readyState === 0) v.load();
+      }
+    });
+  }, [active, simple]);
+
+  // Tempo de leitura por tela: palavras x ritmo de leitura, entre 4 e 12 s. Chat tem tempo fixo.
+  useEffect(() => {
+    if (!ready) return;
+    const map: Partial<Record<SceneKey, number>> = {};
+    for (const key of SCENES) {
+      const el = scenes.current[key];
+      if (!el) continue;
+      if (key === "fb") {
+        map[key] = FB_DWELL_MS;
+        continue;
+      }
+      const words = (el.textContent ?? "").trim().split(/\s+/).filter(Boolean).length;
+      map[key] = Math.min(12000, Math.max(4000, words * WORD_MS));
+    }
+    dwellRef.current = map;
+  }, [ready]);
+
+  // Tela ativa: a última cena cujo topo já passou da metade da tela.
+  useEffect(() => {
+    if (simple) return;
+    const findActive = () => {
+      const y = window.scrollY + window.innerHeight * 0.5;
+      let idx = 0;
+      SCENES.forEach((key, i) => {
+        const el = scenes.current[key];
+        if (el && el.getBoundingClientRect().top + window.scrollY <= y) idx = i;
+      });
+      return idx;
+    };
+    const onScroll = () => {
+      const idx = findActive();
+      if (idx !== activeRef.current) {
+        activeRef.current = idx;
+        elapsedRef.current = 0;
+        setActive(idx);
+      }
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [simple]);
+
+  // Relógio da tela: o movimento acontece sozinho no tempo de leitura, pausa com o mouse sobre um elemento.
+  useEffect(() => {
+    if (simple) return;
+    let raf = 0;
+    let last = performance.now();
+    let lastClock = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      if (holdRef.current === 0) elapsedRef.current += dt;
+      const i = activeRef.current;
+      const dwell = dwellRef.current[SCENES[i]] ?? 6000;
+      const p = Math.min(1, elapsedRef.current / dwell);
+      SCENES.forEach((key, idx) => {
+        const el = scenes.current[key];
+        if (el) el.style.setProperty("--p", (idx < i ? 1 : idx > i ? 0 : p).toFixed(3));
+        const video = videos.current[key];
+        if (!video || !video.duration || !isFinite(video.duration)) return;
+        const end = Math.max(0, video.duration - 0.05);
+        const target = idx === i ? (REALTIME[key] ? Math.min(elapsedRef.current / 1000, end) : p * end) : idx < i ? end : 0;
+        if (Math.abs(video.currentTime - target) > 0.02) video.currentTime = target;
+      });
+      if (now - lastClock > 250) {
+        lastClock = now;
+        setClockText(`${fmt(elapsedRef.current)} / ${fmt(dwell)}`);
+      }
+      raf = window.requestAnimationFrame(tick);
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
+  }, [simple]);
+
+  // A rolagem usa o scroll-snap nativo (html.hv-snap): cada roda, toque ou seta leva à próxima tela.
+
+  // Baralho: troca só por clique, arraste ou botões (sem ciclo automático).
+
+  // Chat de feedbacks: entra quando a seção aparece; cada mensagem segue o tempo de leitura dela.
+  useEffect(() => {
+    const el = scenes.current.fb;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setFbStarted(true);
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ready]);
+
+  useEffect(() => {
+    if (simple || !fbStarted || shown >= FEEDBACKS.length) return;
+    const words = FEEDBACKS[shown].text.split(/\s+/).length;
+    const delay = shown === 0 ? 300 : Math.min(700, Math.max(300, words * 60));
+    const id = window.setTimeout(() => setShown((n) => n + 1), delay);
+    return () => window.clearTimeout(id);
+  }, [simple, fbStarted, shown]);
+
+  useEffect(() => {
+    const el = chatBodyRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [shown]);
+
+  // Menu: foco preso, Esc fecha, bloqueia rolagem da página.
+  useEffect(() => {
+    if (!menuOpen) return;
+    document.body.style.overflow = "hidden";
+    menuCloseRef.current?.focus();
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  const closeMenu = () => {
+    setMenuOpen(false);
+    menuBtnRef.current?.focus();
+  };
+
+  const onMenuKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeMenu();
+      return;
+    }
+    if (event.key !== "Tab" || !menuRef.current) return;
+    const items = Array.from(menuRef.current.querySelectorAll<HTMLElement>("a[href], button"));
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  const navLinks = [
+    { href: "#trabalho", label: t.nav.work },
+    { href: "#trajetoria", label: t.nav.path },
+    { href: "#palestras", label: t.nav.talks },
+    { href: "#feedbacks", label: t.nav.feedbacks },
+    { href: "#contato", label: t.nav.contact },
+  ];
+
+  const step = (dir: number) => setDeck((i) => (i + dir + n) % n);
+
+  const onDeckDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (simple || (e.target as HTMLElement).closest("a")) return;
+    drag.current = { x: e.clientX };
+    movedRef.current = false;
+  };
+  const onDeckMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return;
+    const delta = e.clientX - drag.current.x;
+    if (Math.abs(delta) > 6) movedRef.current = true;
+    setDx(delta);
+  };
+  const onDeckUp = () => {
+    if (!drag.current) return;
+    drag.current = null;
+    if (dx < -60) step(1);
+    else if (dx > 60) step(-1);
+    setDx(0);
+  };
+  const onDeckClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (simple || (e.target as HTMLElement).closest("a")) return;
+    if (movedRef.current) {
+      movedRef.current = false;
+      return;
+    }
+    step(1);
+  };
+
+  const rootClass = ["hv", simple ? "is-simple" : "is-full", ready ? "is-ready" : ""].join(" ");
+  const n = talkPhotos.length;
+
+  return (
+    <div className={rootClass} lang={locale}>
+      <a className="hv-skip" href="#conteudo">
+        {t.skip}
+      </a>
+
+      {ready && bannerOpen && !simple && (
+        <section className="hv-a11y" aria-label={t.simple}>
+          <p>{t.a11y.text}</p>
+          <div>
+            <button type="button" className="hv-btn hv-btn-red" onClick={() => { chooseSimple(true); dismissBanner(); }}>
+              {t.a11y.yes}
+            </button>
+            <button type="button" className="hv-btn" onClick={dismissBanner}>
+              {t.a11y.no}
+            </button>
+          </div>
+        </section>
+      )}
+
+      <header className="hv-header">
+        <a className="hv-logo" href={`/${locale === "pt-BR" ? "" : "en"}`}>
+          Paula<span>.</span>Allemand
+        </a>
+        <div className="hv-actions">
+          <nav className="hv-lang" aria-label={locale === "pt-BR" ? "Idioma" : "Language"}>
+            <a href="/pt-BR" hrefLang="pt-BR" lang="pt-BR" aria-current={locale === "pt-BR" ? "true" : undefined}>
+              PT
+            </a>
+            <span aria-hidden="true">|</span>
+            <a href="/en" hrefLang="en" lang="en" aria-current={locale === "en" ? "true" : undefined}>
+              EN
+            </a>
+          </nav>
+          <button
+            type="button"
+            className="hv-btn"
+            aria-pressed={simple}
+            onClick={() => chooseSimple(!simple)}
+            title={simple ? t.simpleOn : t.simple}
+          >
+            <span className="hv-dot" aria-hidden="true" />
+            <span className="hv-btn-label">{t.simple}</span>
+          </button>
+          <button
+            ref={menuBtnRef}
+            type="button"
+            className="hv-btn"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(true)}
+          >
+            {t.menu}
+          </button>
+        </div>
+      </header>
+
+      {menuOpen && (
+        <div ref={menuRef} className="hv-menu" role="dialog" aria-modal="true" aria-label={t.menuTitle} onKeyDown={onMenuKey}>
+          <div className="hv-menu-top">
+            <button ref={menuCloseRef} type="button" className="hv-btn hv-menu-close" onClick={closeMenu}>
+              {t.close}
+            </button>
+          </div>
+          <nav aria-label={t.menuTitle}>
+            <ul>
+              {navLinks.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} onClick={() => setMenuOpen(false)}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      )}
+
+      <main id="conteudo" className="hv-main">
+        {/* 1. Hero */}
+        <section id="topo" className="hv-scene" ref={setScene("hero")}>
+          <div className="hv-screen">
+            <div className="hv-copy">
+              <Title as="h1" className="hv-h1" text={t.hero.title} />
+              <p className="hv-name">{t.hero.name}</p>
+              <p className="hv-role">{t.hero.role}</p>
+              <div className="hv-ctas">
+                <a className="hv-btn hv-btn-red" href={LINKEDIN} target="_blank" rel="noopener">
+                  {t.hero.contact}
+                </a>
+                {TRAINING_LIVE && (
+                  <a className="hv-btn" href="/training/">
+                    {t.hero.learn}
+                  </a>
+                )}
+              </div>
+            </div>
+            <Frame scene="hero" simple={simple} onVideo={onVideo} active={active} clock={clockText} />
+          </div>
+        </section>
+
+        {/* 2. Trabalho: pastas-acordeão */}
+        <section id="trabalho" className="hv-scene" ref={setScene("work")}>
+          <div className="hv-screen">
+            <div className="hv-copy">
+              <Title as="h2" className="hv-h2" text={t.work.title} />
+              <ul className="hv-folders" onPointerEnter={() => hold(1)} onPointerLeave={() => hold(-1)}>
+                {t.work.items.map((item, i) => {
+                  const open = openFolder === i;
+                  const panelId = `hv-folder-${i}`;
+                  return (
+                    <li key={item.name}>
+                      <button
+                        type="button"
+                        className="hv-folder-btn"
+                        aria-expanded={open}
+                        aria-controls={panelId}
+                        onClick={() => setOpenFolder(open ? null : i)}
+                      >
+                        <span className="hv-folder-ico" aria-hidden="true" />
+                        {item.name}
+                        <span className="hv-folder-sign" aria-hidden="true">+</span>
+                      </button>
+                      <div id={panelId} className="hv-folder-panel" hidden={!open}>
+                        <ul>
+                          {item.subs.map((sub) => (
+                            <li key={sub}>{sub}</li>
+                          ))}
+                        </ul>
+                        {"href" in item && item.href && (
+                          <p>
+                            <a href={item.href}>
+                              {t.work.open} {item.name.toLowerCase()}
+                            </a>
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <Frame scene="work" simple={simple} onVideo={onVideo} active={active} clock={clockText} />
+          </div>
+        </section>
+
+        {/* 3. Trajetória: mapa de metrô */}
+        <section id="trajetoria" className="hv-scene" ref={setScene("path")}>
+          <div className="hv-screen">
+            <div className="hv-copy">
+              <Title as="h2" className="hv-h2" text={t.path.title} />
+              <div className="hv-metro">
+                {[t.path.stations.slice(0, 3), t.path.stations.slice(3)].map((row, r) => (
+                  <ol key={r} className="hv-row">
+                    {row.map((station, j) => {
+                      const isEnd = r * 3 + j === t.path.stations.length - 1;
+                      return (
+                        <li key={station.name} className={`hv-st${isEnd ? " is-end" : ""}`}>
+                          <span className="hv-node" aria-hidden="true" />
+                          {station.logo ? (
+                            <span className="hv-chip-logo">
+                              <img src={station.logo} alt={station.name} />
+                            </span>
+                          ) : (
+                            <span className="hv-chip-text">{station.name}</span>
+                          )}
+                          {"note" in station && station.note && <span className="hv-note">{station.note}</span>}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                ))}
+              </div>
+              <p className="hv-partners-label">{t.path.partners}</p>
+              <ul className="hv-partner-row">
+                {partners.map((p) => (
+                  <li key={p.name}>
+                    <img src={p.logo} alt={p.name} loading="lazy" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <Frame scene="path" simple={simple} onVideo={onVideo} active={active} clock={clockText} />
+          </div>
+        </section>
+
+        {/* 4. Palestras: baralho de cartões (versão completa: arrastar ou clicar; acessível: botões) */}
+        <section id="palestras" className="hv-scene" ref={setScene("talk")}>
+          <div className="hv-screen">
+            <div className="hv-copy">
+              <Title as="h2" className="hv-h2" text={t.talks.title} />
+              <div className="hv-stats">
+                {t.talks.stats.map((s) => (
+                  <div key={s.label}>
+                    <p className="hv-stat-n">{s.value}</p>
+                    <p className="hv-stat-l">{s.label}</p>
+                  </div>
+                ))}
+              </div>
+              <div
+                className={`hv-deck${dx !== 0 ? " is-dragging" : ""}`}
+                onPointerDown={onDeckDown}
+                onPointerEnter={() => hold(1)}
+                onPointerLeave={() => hold(-1)}
+                onPointerMove={onDeckMove}
+                onPointerUp={onDeckUp}
+                onPointerCancel={onDeckUp}
+                onClick={onDeckClick}
+              >
+                {talkPhotos.map((photo, i) => {
+                  const d = (i - deck + n) % n;
+                  const front = d === 0;
+                  const visible = d <= 3;
+                  const style: CSSProperties = visible
+                    ? {
+                        transform: `translate(${d * 14 + (front ? dx : 0)}px, ${-d * 8}px) rotate(${d * 3 + (front ? dx / 25 : 0)}deg)`,
+                        zIndex: 10 - d,
+                        opacity: 1,
+                      }
+                    : { transform: "translate(0px, 40px) scale(0.92)", zIndex: 0, opacity: 0 };
+                  return (
+                    <figure
+                      key={photo.src}
+                      className={`hv-card${front ? " is-front" : ""}`}
+                      style={style}
+                      aria-hidden={front ? undefined : true}
+                    >
+                      <div className="hv-card-inner">
+                        <div className="hv-card-face hv-card-front">
+                          <span className="hv-card-no">{String(i + 1).padStart(2, "0")}</span>
+                          <strong className="hv-card-title">{photo.title}</strong>
+                          <span className="hv-card-hint">{t.talks.hint}</span>
+                        </div>
+                        <div className="hv-card-face hv-card-back">
+                          <img src={photo.src} alt={front ? photo.title : ""} loading="lazy" draggable={false} />
+                          <figcaption className="hv-card-cap">
+                            <strong>{photo.title}</strong>
+                            <span>{photo.desc}</span>
+                            {"href" in photo && photo.href && front && (
+                              <a href={photo.href} target="_blank" rel="noopener">
+                                {t.talks.link}
+                              </a>
+                            )}
+                          </figcaption>
+                        </div>
+                      </div>
+                    </figure>
+                  );
+                })}
+              </div>
+              {simple && (
+                <div className="hv-deck-ctrl">
+                  <button type="button" className="hv-btn" onClick={() => step(-1)}>
+                    {t.talks.prev}
+                  </button>
+                  <span aria-live="polite">
+                    {t.talks.counter} {deck + 1}/{n}
+                  </span>
+                  <button type="button" className="hv-btn" onClick={() => step(1)}>
+                    {t.talks.next}
+                  </button>
+                </div>
+              )}
+            </div>
+            <Frame scene="talk" simple={simple} onVideo={onVideo} active={active} clock={clockText} />
+          </div>
+        </section>
+
+        {/* 5. Feedbacks: chat */}
+        <section id="feedbacks" className="hv-scene" ref={setScene("fb")}>
+          <div className="hv-screen">
+            <div className="hv-copy">
+              <Title as="h2" className="hv-h2" text={t.feedbacks.title} />
+              <div
+                className="hv-chat"
+                role="log"
+                aria-label={t.feedbacks.window}
+                aria-live="off"
+                onPointerEnter={() => hold(1)}
+                onPointerLeave={() => hold(-1)}
+              >
+                <div className="hv-chat-bar">
+                  <span className="hv-dots" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span>{t.feedbacks.window}</span>
+                  <span className="hv-live">{t.feedbacks.live}</span>
+                </div>
+                <div ref={chatBodyRef} className="hv-chat-body" tabIndex={0}>
+                  {FEEDBACKS.slice(0, simple ? FEEDBACKS.length : shown).map((f, i) => (
+                    <div className="hv-msg" key={`${f.name}-${i}`}>
+                      <span className={`hv-av hv-av-${i % 3}`} aria-hidden="true">
+                        {initials(f.name)}
+                      </span>
+                      <div>
+                        <p className="hv-msg-head">
+                          <strong>{f.name}</strong> <time>{f.time}</time>
+                        </p>
+                        <p>{f.text}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <Frame scene="fb" simple={simple} onVideo={onVideo} active={active} clock={clockText} />
+          </div>
+        </section>
+
+        {/* 6. Fim */}
+        <section
+          id="contato"
+          className="hv-scene"
+          ref={setScene("end")}
+          onPointerMove={(e) => {
+            if (simple) return;
+            const r = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3));
+            e.currentTarget.style.setProperty("--my", ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3));
+          }}
+        >
+          <div className="hv-screen">
+            <div className="hv-copy">
+              <Title as="h2" className="hv-h2" text={t.end.title} />
+              <div className="hv-ctas">
+                <a className="hv-btn hv-btn-red" href={LINKEDIN} target="_blank" rel="noopener">
+                  {t.end.contact}
+                </a>
+              </div>
+              <ul className="hv-social">
+                <li>
+                  <a href={LINKEDIN} target="_blank" rel="noopener" aria-label="LinkedIn">
+                    <img src="/img/social_icons/linkedin.svg" alt="" />
+                  </a>
+                </li>
+                <li>
+                  <a href={GITHUB} target="_blank" rel="noopener" aria-label="GitHub">
+                    <img src="/img/social_icons/github.svg" alt="" />
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <Frame scene="end" simple={simple} onVideo={onVideo} active={active} clock={clockText} />
+          </div>
+        </section>
+      </main>
+
+      <a className="hv-btn hv-btn-red hv-cv" href="/docs/Paula-Allemand-Resume.pdf" download>
+        {t.cv}
+      </a>
+    </div>
+  );
+}

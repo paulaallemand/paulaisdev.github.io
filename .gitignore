@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# temporários de trabalho
+_thumbs_tmp/
+Claude outputs/
