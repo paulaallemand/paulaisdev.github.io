@@ -363,18 +363,9 @@
   font-size: 14px;
   text-decoration: underline;
 }
+/* No celular a caixinha some (cobria legendas); os botões do início e da pasta Trilhas levam ao mesmo lugar. */
 @media (max-width: 640px) {
   .hv .hv-tab {
-    top: auto;
-    bottom: 88px;
-    transform: none;
-  }
-  .hv-tab-label {
-    min-height: 44px;
-    writing-mode: horizontal-tb;
-    padding: var(--s-2) var(--s-3);
-  }
-  .hv-tab-panel {
     display: none;
   }
 }
