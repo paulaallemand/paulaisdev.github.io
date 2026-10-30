@@ -29,12 +29,13 @@ export const homeCopy = {
       role: "Engenheira de Software",
       contact: "Fale comigo",
       learn: "Aprenda grátis",
+      tab: { label: "Trilhas", eyebrow: "Novo", heading: "O conteúdo dos vídeos, organizado em trilha.", cta: "Ver a plataforma →" },
     },
     work: {
       title: "Trabalho",
       items: [
         { name: "Consultoria", subs: ["Automação e IA", "Fale comigo"] },
-        { name: "Trilhas", subs: ["Plataforma de estudo", "Aprenda grátis"] },
+        { name: "Trilhas", subs: ["Plataforma de estudo", "Aprenda grátis"], href: "https://agente.paulaallemand.com/" },
         { name: "Projetos", subs: ["Trilha", "Plataforma Financeira", "Baixada Vacinada", "Travel Mapper"] },
         { name: "Currículo", subs: ["PDF"], href: "/docs/Paula-Allemand-Resume.pdf" },
       ],
@@ -103,12 +104,13 @@ export const homeCopy = {
       role: "Software Engineer",
       contact: "Get in touch",
       learn: "Learn for free",
+      tab: { label: "Training", eyebrow: "New", heading: "The content of the videos, organized as a path.", cta: "Open the platform →" },
     },
     work: {
       title: "Work",
       items: [
         { name: "Consulting", subs: ["Automation and AI", "Get in touch"] },
-        { name: "Training", subs: ["Study platform", "Learn for free"] },
+        { name: "Training", subs: ["Study platform", "Learn for free"], href: "https://agente.paulaallemand.com/" },
         { name: "Projects", subs: ["Trail", "Financial Platform", "Baixada Vacinada", "Travel Mapper"] },
         { name: "Resume", subs: ["PDF"], href: "/docs/Paula-Allemand-Resume.pdf" },
       ],

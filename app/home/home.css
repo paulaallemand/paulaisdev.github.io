@@ -293,6 +293,97 @@
   box-shadow: 3px 3px 0 var(--ink);
 }
 
+/* Caixinha flutuante das Trilhas (agente.paulaallemand.com) */
+.hv .hv-tab {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  z-index: 55;
+  display: flex;
+  align-items: stretch;
+  transform: translateY(-50%);
+  color: var(--ink);
+  text-decoration: none;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-right: 0;
+  border-radius: var(--s-2) 0 0 var(--s-2);
+  box-shadow: -3px 3px 0 var(--ink);
+  overflow: hidden;
+}
+.hv-tab-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 120px;
+  padding: var(--s-2);
+  writing-mode: vertical-rl;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--red-btn);
+  color: #fff;
+}
+.hv-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  box-sizing: border-box;
+  width: 0;
+  max-width: 0;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 0.25s ease, width 0.25s ease, padding 0.25s ease, opacity 0.2s ease;
+}
+.hv-tab:hover .hv-tab-panel,
+.hv-tab:focus-visible .hv-tab-panel {
+  width: 248px;
+  max-width: 248px;
+  padding: var(--s-3);
+  opacity: 1;
+}
+.hv-tab:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.hv-tab-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--red-btn);
+}
+.hv-tab-heading {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.hv-tab-cta {
+  font-size: 14px;
+  text-decoration: underline;
+}
+@media (max-width: 640px) {
+  .hv .hv-tab {
+    top: auto;
+    bottom: 88px;
+    transform: none;
+  }
+  .hv-tab-label {
+    min-height: 44px;
+    writing-mode: horizontal-tb;
+    padding: var(--s-2) var(--s-3);
+  }
+  .hv-tab-panel {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hv-tab-panel {
+    transition: none;
+  }
+}
+
 /* 5. Tela e quadro */
 .hv-scene {
   position: relative;

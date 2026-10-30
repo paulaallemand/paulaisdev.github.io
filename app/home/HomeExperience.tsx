@@ -8,6 +8,7 @@ import "./home.css";
 
 const PREF_KEY = "hv-simple";
 const BANNER_KEY = "hv-banner";
+const AGENT_URL = "https://agente.paulaallemand.com/";
 const LINKEDIN = "https://www.linkedin.com/in/paulaallemand/";
 const GITHUB = "https://github.com/paulaisdev";
 
@@ -37,10 +38,7 @@ const STILLS: Record<SceneKey, string> = {
 const WORD_MS = 265;
 const FB_DWELL_MS = 10000;
 // Cenas cujo clipe toca em velocidade natural e segura o último quadro (as demais esticam o clipe no tempo da tela).
-// Trilhas ainda está no layout antigo e fora do ar; religar quando for refatorada.
-const TRAINING_LIVE = false;
-
-const REALTIME: Partial<Record<SceneKey, boolean>> = { fb: true };
+const REALTIME: Partial<Record<SceneKey, boolean>> = { fb: true, end: true };
 
 function fmt(ms: number) {
   const s = Math.floor(ms / 1000);
@@ -491,11 +489,9 @@ export default function HomeExperience({ locale }: { locale: HomeLocale }) {
                 <a className="hv-btn hv-btn-red" href={LINKEDIN} target="_blank" rel="noopener">
                   {t.hero.contact}
                 </a>
-                {TRAINING_LIVE && (
-                  <a className="hv-btn" href="/training/">
-                    {t.hero.learn}
-                  </a>
-                )}
+                <a className="hv-btn" href={AGENT_URL} target="_blank" rel="noopener">
+                  {t.hero.learn}
+                </a>
               </div>
             </div>
             <Frame scene="hero" simple={simple} onVideo={onVideo} active={active} clock={clockText} />
@@ -749,6 +745,15 @@ export default function HomeExperience({ locale }: { locale: HomeLocale }) {
           </div>
         </section>
       </main>
+
+      <a className="hv-tab" href={AGENT_URL} target="_blank" rel="noopener">
+        <span className="hv-tab-label">{t.hero.tab.label}</span>
+        <span className="hv-tab-panel">
+          <span className="hv-tab-eyebrow">{t.hero.tab.eyebrow}</span>
+          <span className="hv-tab-heading">{t.hero.tab.heading}</span>
+          <span className="hv-tab-cta">{t.hero.tab.cta}</span>
+        </span>
+      </a>
 
       <a className="hv-btn hv-btn-red hv-cv" href="/docs/Paula-Allemand-Resume.pdf" download>
         {t.cv}
