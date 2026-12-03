@@ -70,6 +70,13 @@ type StoriesProps = { locale: HomeLocale; simple: boolean };
 function StoriesView({ locale, simple }: StoriesProps) {
   const t = homeCopy[locale];
   const [cur, setCur] = useState(0);
+
+  // Bloqueia scroll do body enquanto stories estiver ativo
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, []);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const touchX = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -224,8 +231,9 @@ function StoriesView({ locale, simple }: StoriesProps) {
           poster={STILLS[s]}
           muted
           playsInline
+          autoPlay={i === 0}
           loop
-          preload={i === 0 ? "auto" : "none"}
+          preload={i <= 1 ? "auto" : "none"}
           onEnded={onEnded}
           aria-hidden="true"
         />
@@ -621,11 +629,7 @@ export default function HomeExperience({ locale }: { locale: HomeLocale }) {
   const n = talkPhotos.length;
 
   if (ready && isMobile) {
-    return (
-      <div className={rootClass} lang={locale}>
-        <StoriesView locale={locale} simple={simple} />
-      </div>
-    );
+    return <StoriesView locale={locale} simple={simple} />;
   }
 
   return (

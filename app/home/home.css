@@ -1432,11 +1432,14 @@
    ========================================================================== */
 
 .hv-stories {
-  position: fixed;
-  inset: 0;
+  position: relative;
+  width: 100vw;
+  height: 100svh;
   background: #111;
   overflow: hidden;
   touch-action: pan-y;
+  font-family: "Quicksand", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #fff;
 }
 
 /* vídeos fullscreen */
