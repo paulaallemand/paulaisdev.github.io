@@ -64,33 +64,53 @@ const CHIPS: Record<SceneKey, [string, string]> = {
 };
 
 // ─── Stories (mobile) ───────────────────────────────────────────────────────
+// Cada cena tem 2 slides: vídeo fullscreen → slide de texto com identidade visual.
+// Total: 12 slides (SCENES.length × 2).
 
 type StoriesProps = { locale: HomeLocale; simple: boolean };
+
+type Slide = { scene: SceneKey; type: "video" | "text" };
+
+const SLIDES: Slide[] = SCENES.flatMap((s) => [
+  { scene: s, type: "video" },
+  { scene: s, type: "text" },
+]);
+const TOTAL_SLIDES = SLIDES.length;
 
 function StoriesView({ locale, simple }: StoriesProps) {
   const t = homeCopy[locale];
   const [cur, setCur] = useState(0);
-
-  // Bloqueia scroll do body enquanto stories estiver ativo
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = prev; };
-  }, []);
-  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const videoRefs = useRef<Partial<Record<SceneKey, HTMLVideoElement | null>>>({});
   const touchX = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const goTo = (n: number) => {
-    const next = Math.max(0, Math.min(SCENES.length - 1, n));
-    setCur(next);
-  };
-
-  // Quando muda a cena: pausa a anterior, toca a próxima, agenda próximo slide
   useEffect(() => {
-    videoRefs.current.forEach((v, i) => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    // Esconde o header e footer do site enquanto stories está ativo
+    const header = document.querySelector(".header") as HTMLElement | null;
+    const footer = document.querySelector("footer") as HTMLElement | null;
+    if (header) header.style.visibility = "hidden";
+    if (footer) footer.style.visibility = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+      if (header) header.style.visibility = "";
+      if (footer) footer.style.visibility = "";
+    };
+  }, []);
+
+  const goTo = (n: number) => setCur(Math.max(0, Math.min(TOTAL_SLIDES - 1, n)));
+
+  const slide = SLIDES[cur];
+
+  // Vídeo: toca o da cena ativa, pausa os outros.
+  // Slide de texto: não avança sozinho — só por toque.
+  // Slide de vídeo: avança ao terminar (onEnded), ou após fallback de 8s caso metadata não carregue.
+  useEffect(() => {
+    SCENES.forEach((s) => {
+      const v = videoRefs.current[s];
       if (!v) return;
-      if (i === cur) {
+      if (slide.scene === s && slide.type === "video") {
         v.currentTime = 0;
         v.play().catch(() => {});
       } else {
@@ -98,101 +118,108 @@ function StoriesView({ locale, simple }: StoriesProps) {
       }
     });
     if (timerRef.current) clearTimeout(timerRef.current);
-    // avança depois da duração do clip (ou 5s mínimo)
-    const v = videoRefs.current[cur];
-    const dur = v?.duration && isFinite(v.duration) ? v.duration * 1000 : 5000;
-    timerRef.current = setTimeout(() => {
-      if (cur < SCENES.length - 1) goTo(cur + 1);
-    }, Math.max(dur, 3000));
+    if (slide.type === "video") {
+      // Fallback: avança depois de 8s se o vídeo não disparar onEnded
+      timerRef.current = setTimeout(() => goTo(cur + 1), 8000);
+    }
+    // Slide de texto: sem timer — usuário controla o ritmo
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
   }, [cur]);
-
-  const onEnded = () => {
-    if (cur < SCENES.length - 1) goTo(cur + 1);
-  };
 
   const onTouchStart = (e: React.TouchEvent) => { touchX.current = e.touches[0].clientX; };
   const onTouchEnd = (e: React.TouchEvent) => {
     if (touchX.current === null) return;
     const dx = e.changedTouches[0].clientX - touchX.current;
     touchX.current = null;
-    if (dx < -40) goTo(cur + 1);
-    else if (dx > 40) goTo(cur - 1);
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(cur + 1) : goTo(cur - 1);
   };
 
-  const scene = SCENES[cur];
-  const copy = t;
-
-  const sceneContent: Record<SceneKey, React.ReactNode> = {
+  // Conteúdo dos slides de texto — identidade visual off-white
+  const textSlide: Record<SceneKey, React.ReactNode> = {
     hero: (
-      <>
-        <h1 className="hv-st-h1">{copy.hero.title}</h1>
-        <p className="hv-st-sub">{copy.hero.name} · {copy.hero.role}</p>
-        <div className="hv-st-ctas">
-          <a href="#trabalho" className="hv-st-cta hv-st-cta-red">{copy.hero.contact}</a>
-          <a href="/docs/Paula-Allemand-Resume.pdf" className="hv-st-cta" target="_blank" rel="noopener noreferrer">{copy.cv}</a>
+      <div className="hv-st-card hv-st-card-hero">
+        <span className="hv-st-eyebrow">{t.hero.role}</span>
+        <h1 className="hv-st-card-h1">{t.hero.title}</h1>
+        <p className="hv-st-card-name">{t.hero.name}</p>
+        <div className="hv-st-card-ctas">
+          <a href="#trabalho" className="hv-st-card-btn hv-st-card-btn-red">{t.hero.contact}</a>
+          <a href="/docs/Paula-Allemand-Resume.pdf" className="hv-st-card-btn" target="_blank" rel="noopener noreferrer">{t.cv}</a>
         </div>
-      </>
+        <span className="hv-st-deco hv-st-deco-circle" aria-hidden="true" />
+        <span className="hv-st-deco hv-st-deco-block" aria-hidden="true" />
+      </div>
     ),
     work: (
-      <>
-        <h2 className="hv-st-h2">{copy.work.title}</h2>
-        <ul className="hv-st-folders" aria-label={copy.work.title}>
-          {copy.work.items.map((item) => (
-            <li key={item.name} className="hv-st-folder-item">
-              <span aria-hidden="true">📁</span> {item.name}
+      <div className="hv-st-card">
+        <span className="hv-st-eyebrow">{ t.nav.work }</span>
+        <h2 className="hv-st-card-h2">{t.work.title}</h2>
+        <ul className="hv-st-card-list">
+          {t.work.items.map((item) => (
+            <li key={item.name}>
+              <span className="hv-st-card-folder" aria-hidden="true" />
+              {item.name}
             </li>
           ))}
         </ul>
-      </>
+        <span className="hv-st-deco hv-st-deco-circle" aria-hidden="true" />
+      </div>
     ),
     path: (
-      <>
-        <h2 className="hv-st-h2">{copy.path.title}</h2>
-        <ul className="hv-st-timeline" aria-label={copy.path.title}>
-          {copy.path.stations.map((s) => (
-            <li key={s.name} className="hv-st-tl-item">
-              <strong>{s.name}</strong>
-              {"note" in s && s.note && <span>{s.note as string}</span>}
-            </li>
+      <div className="hv-st-card">
+        <span className="hv-st-eyebrow">{t.nav.path}</span>
+        <h2 className="hv-st-card-h2">{t.path.title}</h2>
+        <ul className="hv-st-card-stations">
+          {t.path.stations.map((s) => (
+            <li key={s.name}>{s.name}</li>
           ))}
         </ul>
-      </>
+        <span className="hv-st-deco hv-st-deco-block" aria-hidden="true" />
+      </div>
     ),
     talk: (
-      <>
-        <h2 className="hv-st-h2">{copy.talks.title}</h2>
-        <div className="hv-st-stats" aria-label={copy.talks.title}>
-          {copy.talks.stats.map((s) => (
-            <div key={s.label} className="hv-st-stat">
-              <span className="hv-st-stat-n">{s.value}</span>
-              <span className="hv-st-stat-l">{s.label}</span>
+      <div className="hv-st-card">
+        <span className="hv-st-eyebrow">{t.nav.talks}</span>
+        <h2 className="hv-st-card-h2">{t.talks.title}</h2>
+        <div className="hv-st-card-stats">
+          {t.talks.stats.map((s) => (
+            <div key={s.label} className="hv-st-card-stat">
+              <span className="hv-st-card-stat-n">{s.value}</span>
+              <span className="hv-st-card-stat-l">{s.label}</span>
             </div>
           ))}
         </div>
-      </>
+        <span className="hv-st-deco hv-st-deco-circle" aria-hidden="true" />
+      </div>
     ),
     fb: (
-      <>
-        <h2 className="hv-st-h2">{copy.feedbacks.title}</h2>
-        <ul className="hv-st-bubbles" aria-label={copy.feedbacks.title}>
-          {FEEDBACKS.slice(0, 4).map((f, i) => (
-            <li key={i} className="hv-st-bubble hv-st-bubble-l">
-              {f.text}
-            </li>
-          ))}
-        </ul>
-      </>
+      <div className="hv-st-card hv-st-card-fb">
+        <span className="hv-st-eyebrow">{t.feedbacks.title}</span>
+        <div className="hv-st-chat">
+          <div className="hv-st-chat-header">
+            <span className="hv-st-chat-title">{t.feedbacks.window}</span>
+            <span className="hv-st-chat-live">{t.feedbacks.live}</span>
+          </div>
+          <ul className="hv-st-chat-msgs">
+            {FEEDBACKS.slice(0, 5).map((f, i) => (
+              <li key={i} className={`hv-st-chat-msg${i % 2 === 0 ? " hv-st-chat-msg-l" : " hv-st-chat-msg-r"}`}>
+                <span className={`hv-st-chat-av hv-st-chat-av-${i % 2 === 0 ? "b" : "r"}`}>{f.name[0]}</span>
+                <span className="hv-st-chat-bubble">{f.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     ),
     end: (
-      <>
-        <h2 className="hv-st-h2">{copy.end.title}</h2>
-        <div className="hv-st-ctas">
-          <a href={AGENT_URL} className="hv-st-cta hv-st-cta-red" target="_blank" rel="noopener noreferrer">{copy.end.contact}</a>
-          <a href={LINKEDIN} className="hv-st-cta" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a href={GITHUB} className="hv-st-cta" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <div className="hv-st-card hv-st-card-end">
+        <h2 className="hv-st-card-h2 hv-st-card-h2-end">{t.end.title}</h2>
+        <div className="hv-st-card-ctas">
+          <a href={AGENT_URL} className="hv-st-card-btn hv-st-card-btn-red" target="_blank" rel="noopener noreferrer">{t.end.contact}</a>
+          <a href={LINKEDIN} className="hv-st-card-btn" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href={GITHUB} className="hv-st-card-btn" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
-      </>
+        <span className="hv-st-deco hv-st-deco-circle hv-st-deco-lg" aria-hidden="true" />
+      </div>
     ),
   };
 
@@ -201,65 +228,77 @@ function StoriesView({ locale, simple }: StoriesProps) {
       className="hv-stories"
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
-      aria-label="Portfólio — deslize para navegar entre as seções"
+      aria-label="Portfólio — deslize para navegar"
     >
-      {/* progress bar */}
+      {/* barra de progresso: 12 segmentos */}
       <div className="hv-st-progress" aria-hidden="true">
-        {SCENES.map((s, i) => (
+        {SLIDES.map((_, i) => (
           <button
-            key={s}
+            key={i}
             className={`hv-st-seg${i < cur ? " done" : i === cur ? " active" : ""}`}
             onClick={() => goTo(i)}
-            aria-label={`Ir para cena ${i + 1}`}
+            aria-label={`Slide ${i + 1}`}
           />
         ))}
       </div>
 
-      {/* nav bar */}
-      <div className="hv-st-nav" aria-hidden="true">
-        <span className="hv-st-nav-txt">{locale === "pt-BR" ? "PT" : "EN"} | {locale === "pt-BR" ? "EN" : "PT"}</span>
+      {/* nav */}
+      <div className={`hv-st-nav${slide.type === "text" ? " hv-st-nav-dark" : ""}`} aria-hidden="true">
+        <span className="hv-st-nav-txt">{locale === "pt-BR" ? "PT | EN" : "EN | PT"}</span>
         <span className="hv-st-nav-txt">Menu</span>
       </div>
 
-      {/* video background (loop clip) */}
+      {/* vídeos (sempre montados, apenas o ativo visível) */}
       {SCENES.map((s, i) => (
         <video
           key={s}
-          ref={(el) => { videoRefs.current[i] = el; }}
-          className={`hv-st-video${i === cur ? " active" : ""}`}
+          ref={(el) => { videoRefs.current[s] = el; }}
+          className={`hv-st-video${slide.scene === s && slide.type === "video" ? " active" : ""}`}
           src={simple ? undefined : LOOP_CLIPS[s]}
           poster={STILLS[s]}
           muted
           playsInline
           autoPlay={i === 0}
-          loop
           preload={i <= 1 ? "auto" : "none"}
-          onEnded={onEnded}
+          onEnded={() => { if (timerRef.current) clearTimeout(timerRef.current); goTo(cur + 1); }}
           aria-hidden="true"
         />
       ))}
+      {slide.type === "video" && (
+        <>
+          <div className="hv-st-scrim" aria-hidden="true" />
+          {/* chips de identidade visual — mesmos do desktop */}
+          <span className="hv-st-chip hv-st-chip-1" aria-hidden="true">{CHIPS[slide.scene][0]}</span>
+          <span className="hv-st-chip hv-st-chip-2" aria-hidden="true">{CHIPS[slide.scene][1]}</span>
+        </>
+      )}
 
-      {/* gradient scrim */}
-      <div className="hv-st-scrim" aria-hidden="true" />
+      {/* slide de texto — z-index acima dos tap zones; setas nas bordas para navegação */}
+      {slide.type === "text" && (
+        <div className="hv-st-text-slide">
+          <button
+            className="hv-st-nav-btn hv-st-nav-btn-prev"
+            onClick={() => goTo(cur - 1)}
+            aria-label="Anterior"
+            disabled={cur === 0}
+          >‹</button>
+          <button
+            className="hv-st-nav-btn hv-st-nav-btn-next"
+            onClick={() => goTo(cur + 1)}
+            aria-label="Próximo"
+            disabled={cur === TOTAL_SLIDES - 1}
+          >›</button>
+          {textSlide[slide.scene]}
+        </div>
+      )}
 
-      {/* text overlay */}
-      <div className="hv-st-text">
-        {sceneContent[scene]}
-      </div>
-
-      {/* tap zones */}
-      <button
-        className="hv-st-tap hv-st-tap-prev"
-        onClick={() => goTo(cur - 1)}
-        aria-label="Cena anterior"
-        disabled={cur === 0}
-      />
-      <button
-        className="hv-st-tap hv-st-tap-next"
-        onClick={() => goTo(cur + 1)}
-        aria-label="Próxima cena"
-        disabled={cur === SCENES.length - 1}
-      />
+      {/* tap zones — apenas em slides de vídeo */}
+      {slide.type === "video" && (
+        <>
+          <button className="hv-st-tap hv-st-tap-prev" onClick={() => goTo(cur - 1)} aria-label="Anterior" disabled={cur === 0} />
+          <button className="hv-st-tap hv-st-tap-next" onClick={() => goTo(cur + 1)} aria-label="Próximo" disabled={cur === TOTAL_SLIDES - 1} />
+        </>
+      )}
     </div>
   );
 }
