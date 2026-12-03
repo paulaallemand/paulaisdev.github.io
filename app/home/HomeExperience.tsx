@@ -70,6 +70,7 @@ const CHIPS: Record<SceneKey, [string, string]> = {
 type StoriesProps = { locale: HomeLocale; simple: boolean };
 
 type Slide = { scene: SceneKey; type: "video" | "text" };
+type GameSym = { id: number; x: number; bot: number; text: string; dur: number; popping: boolean };
 
 const SLIDES: Slide[] = SCENES.flatMap((s) => [
   { scene: s, type: "video" },
@@ -84,6 +85,9 @@ function StoriesView({ locale, simple }: StoriesProps) {
   const videoRefs = useRef<Partial<Record<SceneKey, HTMLVideoElement | null>>>({});
   const touchX = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [gameSyms, setGameSyms] = useState<GameSym[]>([]);
+  const symIdRef = useRef(0);
+  const symIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -103,6 +107,7 @@ function StoriesView({ locale, simple }: StoriesProps) {
   const goTo = (n: number) => setCur(Math.max(0, Math.min(TOTAL_SLIDES - 1, n)));
 
   const slide = SLIDES[cur];
+  const isCurrentVideoLoading = slide.type === "video" && !videoReady[slide.scene];
 
   // Vídeo: toca o da cena ativa, pausa os outros.
   // Slide de texto: não avança sozinho — só por toque.
@@ -128,6 +133,38 @@ function StoriesView({ locale, simple }: StoriesProps) {
     // Slide de texto: sem timer — usuário controla o ritmo
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
   }, [cur]);
+
+  // Game de simbolos: spawnea quando video esta carregando, para quando pronto
+  useEffect(() => {
+    if (!isCurrentVideoLoading || simple) {
+      setGameSyms([]);
+      if (symIntervalRef.current) { clearInterval(symIntervalRef.current); symIntervalRef.current = null; }
+      return;
+    }
+    const CODE_SYMS = ['{}', '<>', '//', '=>', '[];', 'fn()', '&&', '**'];
+    const spawnSym = () => {
+      setGameSyms((prev) => {
+        if (prev.filter((s) => !s.popping).length >= 6) return prev;
+        return [...prev, {
+          id: ++symIdRef.current,
+          x: 15 + Math.random() * 65,
+          bot: 90 + Math.random() * 100,
+          text: CODE_SYMS[Math.floor(Math.random() * CODE_SYMS.length)],
+          dur: 2.5 + Math.random() * 1.5,
+          popping: false,
+        }];
+      });
+    };
+    for (let i = 0; i < 4; i++) setTimeout(spawnSym, i * 350);
+    symIntervalRef.current = setInterval(spawnSym, 1400);
+    return () => { if (symIntervalRef.current) { clearInterval(symIntervalRef.current); symIntervalRef.current = null; } };
+  }, [isCurrentVideoLoading, simple]);
+
+  const popSym = (id: number) => {
+    setGameSyms((prev) => prev.map((s) => s.id === id ? { ...s, popping: true } : s));
+    setTimeout(() => setGameSyms((prev) => prev.filter((s) => s.id !== id)), 300);
+  };
+  const removeSym = (id: number) => setGameSyms((prev) => prev.filter((s) => s.id !== id));
 
   const onTouchStart = (e: React.TouchEvent) => { touchX.current = e.touches[0].clientX; };
   const onTouchEnd = (e: React.TouchEvent) => {
@@ -285,12 +322,32 @@ function StoriesView({ locale, simple }: StoriesProps) {
         />
       ))}
       {slide.type === "video" && (
+        <div className="hv-st-scrim" aria-hidden="true" />
+      )}
+      {slide.type === "video" && !isCurrentVideoLoading && (
         <>
-          <div className="hv-st-scrim" aria-hidden="true" />
-          {/* chips de identidade visual — mesmos do desktop */}
+          {/* chips de identidade visual — apenas quando video ja carregou */}
           <span className="hv-st-chip hv-st-chip-1" aria-hidden="true">{CHIPS[slide.scene][0]}</span>
           <span className="hv-st-chip hv-st-chip-2" aria-hidden="true">{CHIPS[slide.scene][1]}</span>
         </>
+      )}
+      {/* game de simbolos durante o carregamento do video */}
+      {isCurrentVideoLoading && !simple && (
+        <div className="hv-st-game" aria-hidden="true">
+          {gameSyms.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className={`hv-st-sym${s.popping ? " popping" : ""}`}
+              style={{ left: `${s.x}%`, bottom: `${s.bot}px`, animationDuration: `${s.dur}s` }}
+              onClick={(e) => { e.stopPropagation(); if (!s.popping) popSym(s.id); }}
+              onAnimationEnd={() => { if (!s.popping) removeSym(s.id); }}
+              tabIndex={-1}
+            >
+              {s.text}
+            </button>
+          ))}
+        </div>
       )}
 
       {/* slide de texto — z-index acima dos tap zones; setas nas bordas para navegação */}
@@ -346,6 +403,12 @@ type FrameProps = {
 // Moldura vertical de câmera. Decorativa: aria-hidden.
 function Frame({ scene, simple, onVideo, active, clock }: FrameProps) {
   const [loaded, setLoaded] = useState(false);
+  const [tcSecs, setTcSecs] = useState(0);
+  useEffect(() => {
+    if (loaded) return;
+    const id = setInterval(() => setTcSecs((s) => (s + 1) % 60), 1000);
+    return () => clearInterval(id);
+  }, [loaded]);
   return (
     <div className="hv-frame-col" aria-hidden="true">
       <div className={`hv-stage hv-sym-${scene}`}>
@@ -368,10 +431,22 @@ function Frame({ scene, simple, onVideo, active, clock }: FrameProps) {
                 onCanPlay={() => setLoaded(true)}
                 onLoadedMetadata={() => window.dispatchEvent(new Event("scroll"))}
               />
-              {!loaded && <span className="hv-loading-pulse" />}
+              {!loaded && (
+                <div className="hv-vhs-overlay" aria-hidden="true">
+                  <div className="hv-vhs-scanlines" />
+                  <div className="hv-vhs-noise" />
+                  <div className="hv-vhs-track hv-vhs-track-1" />
+                  <div className="hv-vhs-track hv-vhs-track-2" />
+                  <div className="hv-vhs-tc-row">
+                    <span>00:00:</span>
+                    <em>{String(tcSecs).padStart(2, "0")}</em>
+                    <span>:00</span>
+                  </div>
+                </div>
+              )}
             </>
           )}
-          <span className="hv-rec">REC</span>
+          <span className={`hv-rec${loaded ? "" : " hv-rec-loading"}`}>REC</span>
           {!simple && SCENES.indexOf(scene) === active && <span className="hv-clock">{clock}</span>}
           <span className="hv-c hv-c-tl" />
           <span className="hv-c hv-c-tr" />

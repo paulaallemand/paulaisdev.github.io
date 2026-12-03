@@ -2029,6 +2029,159 @@
   color: #fff;
 }
 
+/* ==========================================================================
+   12. Loading states (implementado em 03/12/26)
+   Mobile: game de simbolos de codigo flutuantes e tocaveis.
+   Desktop: overlay VHS (scanlines + timecode) sobre o poster enquanto o video
+   nao carregou; barra de progresso continua com shimmer existente.
+   ========================================================================== */
+
+/* ── Mobile: game de simbolos ─────────────────────────────────────────── */
+.hv-st-game {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hv-st-sym {
+  position: absolute;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 7px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  -webkit-tap-highlight-color: transparent;
+  animation: hv-sym-float 3s ease-out forwards;
+  animation-duration: inherit;
+}
+
+.hv-st-sym:active {
+  transform: translateX(-50%) scale(1.1);
+}
+
+.hv-st-sym.popping {
+  animation: hv-sym-pop 0.28s ease-out forwards !important;
+}
+
+@keyframes hv-sym-float {
+  0%   { transform: translateX(-50%) translateY(0);       opacity: 1; }
+  75%  { opacity: 1; }
+  100% { transform: translateX(-50%) translateY(-130px);  opacity: 0; }
+}
+
+@keyframes hv-sym-pop {
+  0%   { transform: translateX(-50%) scale(1);   opacity: 1; }
+  50%  { transform: translateX(-50%) scale(1.5); opacity: 0.8; }
+  100% { transform: translateX(-50%) scale(0);   opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hv-st-game { display: none; }
+}
+
+/* ── Desktop: overlay VHS ─────────────────────────────────────────────── */
+.hv-vhs-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hv-vhs-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.1) 2px,
+    rgba(0, 0, 0, 0.1) 4px
+  );
+}
+
+.hv-vhs-noise {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 1px,
+    rgba(255, 255, 255, 0.015) 1px,
+    rgba(255, 255, 255, 0.015) 2px
+  );
+  animation: hv-vhs-noise-tick 0.09s steps(2) infinite;
+}
+
+@keyframes hv-vhs-noise-tick {
+  0%   { opacity: 0.6; }
+  50%  { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+.hv-vhs-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.35);
+  animation: hv-vhs-track-glitch 4s ease-in-out infinite;
+}
+
+.hv-vhs-track-1 { top: 35%; animation-delay: 0s; }
+.hv-vhs-track-2 { top: 65%; animation-delay: 2.1s; }
+
+@keyframes hv-vhs-track-glitch {
+  0%,  47%, 53%, 100% { opacity: 0.3; transform: skewX(0); }
+  50% { opacity: 0.85; transform: skewX(-0.4deg) translateY(-1px); }
+}
+
+.hv-vhs-tc-row {
+  position: absolute;
+  bottom: 56px;
+  right: 14px;
+  font: 700 10px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.5);
+  display: flex;
+  gap: 0;
+}
+
+.hv-vhs-tc-row em {
+  font-style: normal;
+  color: rgba(212, 51, 47, 0.8);
+}
+
+/* REC piscando enquanto video nao carregou */
+.hv-rec.hv-rec-loading::before {
+  animation: hv-rec-blink 1s ease-in-out infinite;
+}
+
+@keyframes hv-rec-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hv-vhs-noise,
+  .hv-vhs-track { animation: none; }
+  .hv-rec.hv-rec-loading::before { animation: none; }
+}
+
 /* end */
 .hv-st-card-end {
   align-items: flex-start;
