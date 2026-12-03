@@ -24,6 +24,15 @@ const CLIPS: Record<SceneKey, string> = {
   end: "/media/end-scrub.mp4",
 };
 
+const LOOP_CLIPS: Record<SceneKey, string> = {
+  hero: "/media/hero-loop.mp4",
+  work: "/media/work-loop.mp4",
+  path: "/media/path-loop.mp4",
+  talk: "/media/talk-loop.mp4",
+  fb: "/media/fb-loop.mp4",
+  end: "/media/end-loop.mp4",
+};
+
 const STILLS: Record<SceneKey, string> = {
   hero: "/media/still-hero.webp",
   work: "/media/still-work.webp",
@@ -53,6 +62,199 @@ const CHIPS: Record<SceneKey, [string, string]> = {
   fb: ["ok?", "ao vivo"],
   end: ["fim", "ok"],
 };
+
+// ─── Stories (mobile) ───────────────────────────────────────────────────────
+
+type StoriesProps = { locale: HomeLocale; simple: boolean };
+
+function StoriesView({ locale, simple }: StoriesProps) {
+  const t = homeCopy[locale];
+  const [cur, setCur] = useState(0);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const touchX = useRef<number | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const goTo = (n: number) => {
+    const next = Math.max(0, Math.min(SCENES.length - 1, n));
+    setCur(next);
+  };
+
+  // Quando muda a cena: pausa a anterior, toca a próxima, agenda próximo slide
+  useEffect(() => {
+    videoRefs.current.forEach((v, i) => {
+      if (!v) return;
+      if (i === cur) {
+        v.currentTime = 0;
+        v.play().catch(() => {});
+      } else {
+        v.pause();
+      }
+    });
+    if (timerRef.current) clearTimeout(timerRef.current);
+    // avança depois da duração do clip (ou 5s mínimo)
+    const v = videoRefs.current[cur];
+    const dur = v?.duration && isFinite(v.duration) ? v.duration * 1000 : 5000;
+    timerRef.current = setTimeout(() => {
+      if (cur < SCENES.length - 1) goTo(cur + 1);
+    }, Math.max(dur, 3000));
+    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
+  }, [cur]);
+
+  const onEnded = () => {
+    if (cur < SCENES.length - 1) goTo(cur + 1);
+  };
+
+  const onTouchStart = (e: React.TouchEvent) => { touchX.current = e.touches[0].clientX; };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    touchX.current = null;
+    if (dx < -40) goTo(cur + 1);
+    else if (dx > 40) goTo(cur - 1);
+  };
+
+  const scene = SCENES[cur];
+  const copy = t;
+
+  const sceneContent: Record<SceneKey, React.ReactNode> = {
+    hero: (
+      <>
+        <h1 className="hv-st-h1">{copy.hero.title}</h1>
+        <p className="hv-st-sub">{copy.hero.name} · {copy.hero.role}</p>
+        <div className="hv-st-ctas">
+          <a href="#trabalho" className="hv-st-cta hv-st-cta-red">{copy.hero.contact}</a>
+          <a href="/docs/Paula-Allemand-Resume.pdf" className="hv-st-cta" target="_blank" rel="noopener noreferrer">{copy.cv}</a>
+        </div>
+      </>
+    ),
+    work: (
+      <>
+        <h2 className="hv-st-h2">{copy.work.title}</h2>
+        <ul className="hv-st-folders" aria-label={copy.work.title}>
+          {copy.work.items.map((item) => (
+            <li key={item.name} className="hv-st-folder-item">
+              <span aria-hidden="true">📁</span> {item.name}
+            </li>
+          ))}
+        </ul>
+      </>
+    ),
+    path: (
+      <>
+        <h2 className="hv-st-h2">{copy.path.title}</h2>
+        <ul className="hv-st-timeline" aria-label={copy.path.title}>
+          {copy.path.stations.map((s) => (
+            <li key={s.name} className="hv-st-tl-item">
+              <strong>{s.name}</strong>
+              {"note" in s && s.note && <span>{s.note as string}</span>}
+            </li>
+          ))}
+        </ul>
+      </>
+    ),
+    talk: (
+      <>
+        <h2 className="hv-st-h2">{copy.talks.title}</h2>
+        <div className="hv-st-stats" aria-label={copy.talks.title}>
+          {copy.talks.stats.map((s) => (
+            <div key={s.label} className="hv-st-stat">
+              <span className="hv-st-stat-n">{s.value}</span>
+              <span className="hv-st-stat-l">{s.label}</span>
+            </div>
+          ))}
+        </div>
+      </>
+    ),
+    fb: (
+      <>
+        <h2 className="hv-st-h2">{copy.feedbacks.title}</h2>
+        <ul className="hv-st-bubbles" aria-label={copy.feedbacks.title}>
+          {FEEDBACKS.slice(0, 4).map((f, i) => (
+            <li key={i} className="hv-st-bubble hv-st-bubble-l">
+              {f.text}
+            </li>
+          ))}
+        </ul>
+      </>
+    ),
+    end: (
+      <>
+        <h2 className="hv-st-h2">{copy.end.title}</h2>
+        <div className="hv-st-ctas">
+          <a href={AGENT_URL} className="hv-st-cta hv-st-cta-red" target="_blank" rel="noopener noreferrer">{copy.end.contact}</a>
+          <a href={LINKEDIN} className="hv-st-cta" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href={GITHUB} className="hv-st-cta" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </>
+    ),
+  };
+
+  return (
+    <div
+      className="hv-stories"
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      aria-label="Portfólio — deslize para navegar entre as seções"
+    >
+      {/* progress bar */}
+      <div className="hv-st-progress" aria-hidden="true">
+        {SCENES.map((s, i) => (
+          <button
+            key={s}
+            className={`hv-st-seg${i < cur ? " done" : i === cur ? " active" : ""}`}
+            onClick={() => goTo(i)}
+            aria-label={`Ir para cena ${i + 1}`}
+          />
+        ))}
+      </div>
+
+      {/* nav bar */}
+      <div className="hv-st-nav" aria-hidden="true">
+        <span className="hv-st-nav-txt">{locale === "pt-BR" ? "PT" : "EN"} | {locale === "pt-BR" ? "EN" : "PT"}</span>
+        <span className="hv-st-nav-txt">Menu</span>
+      </div>
+
+      {/* video background (loop clip) */}
+      {SCENES.map((s, i) => (
+        <video
+          key={s}
+          ref={(el) => { videoRefs.current[i] = el; }}
+          className={`hv-st-video${i === cur ? " active" : ""}`}
+          src={simple ? undefined : LOOP_CLIPS[s]}
+          poster={STILLS[s]}
+          muted
+          playsInline
+          loop
+          preload={i === 0 ? "auto" : "none"}
+          onEnded={onEnded}
+          aria-hidden="true"
+        />
+      ))}
+
+      {/* gradient scrim */}
+      <div className="hv-st-scrim" aria-hidden="true" />
+
+      {/* text overlay */}
+      <div className="hv-st-text">
+        {sceneContent[scene]}
+      </div>
+
+      {/* tap zones */}
+      <button
+        className="hv-st-tap hv-st-tap-prev"
+        onClick={() => goTo(cur - 1)}
+        aria-label="Cena anterior"
+        disabled={cur === 0}
+      />
+      <button
+        className="hv-st-tap hv-st-tap-next"
+        onClick={() => goTo(cur + 1)}
+        aria-label="Próxima cena"
+        disabled={cur === SCENES.length - 1}
+      />
+    </div>
+  );
+}
 
 function initials(name: string) {
   const parts = name.replace(/[()]/g, "").trim().split(/\s+/);
@@ -406,8 +608,25 @@ export default function HomeExperience({ locale }: { locale: HomeLocale }) {
     step(1);
   };
 
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    setIsMobile(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+
   const rootClass = ["hv", simple ? "is-simple" : "is-full", ready ? "is-ready" : ""].join(" ");
   const n = talkPhotos.length;
+
+  if (ready && isMobile) {
+    return (
+      <div className={rootClass} lang={locale}>
+        <StoriesView locale={locale} simple={simple} />
+      </div>
+    );
+  }
 
   return (
     <div className={rootClass} lang={locale}>

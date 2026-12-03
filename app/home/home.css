@@ -1425,3 +1425,257 @@
     height: clamp(200px, 32svh, 300px);
   }
 }
+
+/* ==========================================================================
+   11. Stories (mobile, ≤1023px)
+   Layout fullscreen estilo Instagram Stories: vídeo como fundo, texto embaixo.
+   ========================================================================== */
+
+.hv-stories {
+  position: fixed;
+  inset: 0;
+  background: #111;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+/* vídeos fullscreen */
+.hv-st-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.hv-st-video.active {
+  opacity: 1;
+}
+
+/* scrim gradiente */
+.hv-st-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.1) 50%, transparent 100%);
+  pointer-events: none;
+}
+
+/* barra de progresso */
+.hv-st-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  gap: 3px;
+  padding: 10px 12px 0;
+}
+.hv-st-seg {
+  flex: 1;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.35);
+  border: none;
+  border-radius: 1px;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.hv-st-seg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: none;
+}
+.hv-st-seg.done::after {
+  transform: scaleX(1);
+}
+.hv-st-seg.active::after {
+  animation: hv-st-fill 5s linear forwards;
+}
+@keyframes hv-st-fill {
+  to { transform: scaleX(1); }
+}
+
+/* nav bar topo */
+.hv-st-nav {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  padding: 0 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.hv-st-nav-txt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* texto na parte inferior */
+.hv-st-text {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  padding: 24px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* tipografia */
+.hv-st-h1 {
+  font-size: clamp(36px, 10vw, 52px);
+  line-height: 1.0;
+  font-weight: 700;
+  color: #fff;
+  font-family: "Quicksand", system-ui, sans-serif;
+}
+.hv-st-h2 {
+  font-size: clamp(28px, 8vw, 40px);
+  line-height: 1.1;
+  font-weight: 700;
+  color: #fff;
+  font-family: "Quicksand", system-ui, sans-serif;
+}
+.hv-st-sub {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.4;
+}
+
+/* CTAs */
+.hv-st-ctas {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hv-st-cta {
+  border: 1.5px solid #fff;
+  border-radius: 20px;
+  font-size: 11px;
+  padding: 6px 14px;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(4px);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+.hv-st-cta-red {
+  background: var(--red);
+  border-color: var(--red);
+}
+
+/* pasta/work */
+.hv-st-folders {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.hv-st-folder-item {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* timeline/path */
+.hv-st-timeline {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hv-st-tl-item {
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.75);
+  line-height: 1.4;
+}
+.hv-st-tl-item strong {
+  color: #fff;
+  font-size: 12px;
+}
+
+/* stats/talk */
+.hv-st-stats {
+  display: flex;
+  gap: 20px;
+}
+.hv-st-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hv-st-stat-n {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--red);
+  line-height: 1;
+}
+.hv-st-stat-l {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* bubbles/fb */
+.hv-st-bubbles {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 40vh;
+  overflow: hidden;
+}
+.hv-st-bubble {
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 6px 10px;
+  border-radius: 12px;
+  max-width: 85%;
+}
+.hv-st-bubble-l {
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  align-self: flex-start;
+}
+.hv-st-bubble-r {
+  background: var(--red);
+  color: #fff;
+  align-self: flex-end;
+}
+
+/* tap zones */
+.hv-st-tap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 15;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hv-st-tap-prev { left: 0; width: 33%; }
+.hv-st-tap-next { right: 0; width: 33%; }
+.hv-st-tap:disabled { pointer-events: none; }
