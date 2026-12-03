@@ -24,18 +24,18 @@ export const homeCopy = {
     cv: "Baixar CV",
     hero: {
       hi: "Oi,",
-      title: "Tecnologia para todas as pessoas.",
+      title: "tecnologia para todas as pessoas",
       name: "Paula Allemand",
-      role: "Engenheira de Software",
+      role: "engenheira de software",
       contact: "Fale comigo",
-      learn: "Aprenda grátis",
+      learn: "Aprenda agora",
       tab: { label: "Trilhas", eyebrow: "Novo", heading: "O conteúdo dos vídeos, organizado em trilha.", cta: "Ver a plataforma →" },
     },
     work: {
       title: "Trabalho",
       items: [
         { name: "Consultoria", subs: ["Automação e IA", "Fale comigo"] },
-        { name: "Trilhas", subs: ["Plataforma de estudo", "Aprenda grátis"], href: "https://agente.paulaallemand.com/" },
+        { name: "Trilhas", subs: ["Plataforma de estudo", "Aprenda agora"], href: "https://agente.paulaallemand.com/" },
         { name: "Projetos", subs: ["Trilha", "Plataforma Financeira", "Baixada Vacinada", "Travel Mapper"] },
         { name: "Currículo", subs: ["PDF"], href: "/docs/Paula-Allemand-Resume.pdf" },
       ],
@@ -72,7 +72,7 @@ export const homeCopy = {
       live: "AO VIVO",
     },
     end: {
-      title: "Obrigada por ficar até o fim. Até a próxima!",
+      title: "obrigada por ficar até o fim\naté a próxima!",
       contact: "Fale comigo",
     },
   },
@@ -99,18 +99,18 @@ export const homeCopy = {
     cv: "Download CV",
     hero: {
       hi: "Hi,",
-      title: "Technology for everyone.",
+      title: "technology for everyone",
       name: "Paula Allemand",
-      role: "Software Engineer",
+      role: "software engineer",
       contact: "Get in touch",
-      learn: "Learn for free",
+      learn: "Learn now",
       tab: { label: "Training", eyebrow: "New", heading: "The content of the videos, organized as a path.", cta: "Open the platform →" },
     },
     work: {
       title: "Work",
       items: [
         { name: "Consulting", subs: ["Automation and AI", "Get in touch"] },
-        { name: "Training", subs: ["Study platform", "Learn for free"], href: "https://agente.paulaallemand.com/" },
+        { name: "Training", subs: ["Study platform", "Learn now"], href: "https://agente.paulaallemand.com/" },
         { name: "Projects", subs: ["Trail", "Financial Platform", "Baixada Vacinada", "Travel Mapper"] },
         { name: "Resume", subs: ["PDF"], href: "/docs/Paula-Allemand-Resume.pdf" },
       ],
@@ -147,7 +147,7 @@ export const homeCopy = {
       live: "LIVE",
     },
     end: {
-      title: "Thanks for staying until the end. See you next time!",
+      title: "thanks for staying until the end\nsee you next time!",
       contact: "Get in touch",
     },
   },

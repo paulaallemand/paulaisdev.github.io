@@ -132,6 +132,7 @@ export default function HomeExperience({ locale }: { locale: HomeLocale }) {
   const elapsedRef = useRef(0);
   const holdRef = useRef(0);
   const dwellRef = useRef<Partial<Record<SceneKey, number>>>({});
+  const lastSeekRef = useRef<Partial<Record<SceneKey, number>>>({});
   const chatBodyRef = useRef<HTMLDivElement>(null);
   const hold = (delta: number) => {
     holdRef.current = Math.max(0, holdRef.current + delta);
@@ -281,7 +282,16 @@ export default function HomeExperience({ locale }: { locale: HomeLocale }) {
         if (!video || !video.duration || !isFinite(video.duration)) return;
         const end = Math.max(0, video.duration - 0.05);
         const target = idx === i ? (REALTIME[key] ? Math.min(elapsedRef.current / 1000, end) : p * end) : idx < i ? end : 0;
-        if (Math.abs(video.currentTime - target) > 0.02) video.currentTime = target;
+        const diff = Math.abs(video.currentTime - target);
+        const sinceLast = now - (lastSeekRef.current[key] ?? 0);
+        if (diff > 1 / 24 && sinceLast > 40) {
+          if (typeof (video as HTMLVideoElement & { fastSeek?: (t: number) => void }).fastSeek === "function") {
+            (video as HTMLVideoElement & { fastSeek: (t: number) => void }).fastSeek(target);
+          } else {
+            video.currentTime = target;
+          }
+          lastSeekRef.current[key] = now;
+        }
       });
       if (now - lastClock > 250) {
         lastClock = now;

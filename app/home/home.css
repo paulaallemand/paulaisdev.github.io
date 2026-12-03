@@ -1190,8 +1190,8 @@
 /* Tablet e mobile: texto em cima, quadro compacto fixo embaixo, à esquerda (o botão de CV fica à direita) */
 @media (max-width: 1023px) {
   .hv {
-    --stage-h: clamp(220px, 30svh, 300px);
-    --card-h: 324px;
+    --stage-h: clamp(200px, 28svh, 280px);
+    --card-h: 300px;
     --top-pad: var(--s-4);
   }
   .hv-header {
@@ -1215,8 +1215,9 @@
   #contato .hv-screen {
     align-items: stretch;
   }
+  /* padding extra para o conteúdo não ficar atrás do quadro sticky */
   .hv-copy {
-    padding-bottom: var(--s-6);
+    padding-bottom: calc(var(--stage-h) + var(--s-5) + var(--s-6));
   }
   .hv-frame-col {
     align-self: stretch;
@@ -1228,52 +1229,95 @@
     margin: auto calc(var(--gutter) * -1) 0;
     padding: var(--s-3) var(--gutter) var(--s-3) calc(var(--gutter) + var(--s-3));
     background: var(--bg);
+    border-top: var(--stroke) solid var(--line);
   }
+  /* decorativos menores e contidos no mobile */
   .hv-chip-1 {
-    left: -12px;
-    top: 28%;
+    left: -8px;
+    top: 24%;
+    font-size: 12px;
   }
   .hv-chip-2 {
-    right: -16px;
-    bottom: 22%;
+    right: -12px;
+    bottom: 18%;
+    font-size: 12px;
+  }
+  .hv-block {
+    left: -10px;
+    bottom: -10px;
+    border-radius: 12px;
   }
   .hv-shape {
-    width: 64px;
-    height: 64px;
-    top: 24px;
-    right: -16px;
-  }
-  .hv-sym-work .hv-shape,
-  .hv-sym-fb .hv-shape {
-    width: 84px;
-    height: 58px;
-    right: -16px;
-    bottom: 40px;
+    width: 56px;
+    height: 56px;
+    top: 20px;
+    right: -12px;
   }
   .hv-sym-work .hv-shape {
-    border-width: 6px;
+    width: 72px;
+    height: 50px;
+    right: -12px;
+    bottom: 36px;
+    border-width: 5px;
+    /* offset reduzido para caber no quadro menor */
+    transform: translate(calc((var(--p, 0) - 1) * 140px), calc(var(--p, 0) * 30px));
+  }
+  .hv-sym-work .hv-chip-2,
+  .hv-sym-fb .hv-chip-2 {
+    bottom: 150px;
+  }
+  .hv-sym-fb .hv-shape {
+    width: 72px;
+    height: 50px;
+    right: -12px;
+    bottom: 36px;
   }
   .hv-sym-path .hv-shape {
-    border-width: 8px;
+    border-width: 7px;
+    /* offset reduzido para mobile */
+    transform: translate(0, calc((1 - var(--p, 0)) * 180px));
+  }
+  .hv-sym-talk .hv-shape {
+    transform: translate(calc((1 - var(--p, 0)) * -80px), 0);
   }
   .hv .hv-folder-btn {
-    min-height: 64px;
-    font-size: 24px;
+    min-height: 60px;
+    font-size: 22px;
   }
   .hv-folder-panel {
-    font-size: 17px;
+    font-size: 16px;
+  }
+  .hv-h1 {
+    font-size: clamp(36px, 9vw, 56px);
+  }
+  .hv-h2 {
+    font-size: clamp(32px, 7vw, 48px);
+    margin-bottom: var(--s-3);
   }
   .hv-name {
-    font-size: 24px;
+    font-size: 22px;
+    margin-top: var(--s-3);
   }
   .hv-role {
-    font-size: 18px;
+    font-size: 17px;
   }
   .hv-ctas {
-    margin-top: var(--s-5);
+    margin-top: var(--s-4);
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .hv-stat-n {
+    font-size: clamp(36px, 6vh, 52px);
+  }
+  .hv-deck {
+    --fan-x: 48px;
+    --fan-y: 32px;
   }
   .hv-chat-body {
-    height: 360px;
+    height: clamp(240px, 38svh, 360px);
+  }
+  .hv-partner-row img {
+    height: 32px;
   }
   .hv-card-cap a {
     min-height: 44px;
@@ -1282,8 +1326,11 @@
     right: var(--s-3);
     bottom: var(--s-3);
   }
+  .hv-social {
+    gap: var(--s-3);
+  }
   .hv-menu a {
-    font-size: clamp(36px, 11vw, 64px);
+    font-size: clamp(32px, 10vw, 64px);
   }
 }
 
@@ -1354,5 +1401,27 @@
   }
   .hv-actions .hv-btn[aria-pressed] .hv-dot {
     margin-right: 0;
+  }
+  .hv-h1 {
+    font-size: clamp(32px, 8vw, 48px);
+  }
+  .hv-h2 {
+    font-size: clamp(28px, 7vw, 40px);
+  }
+  .hv-name {
+    font-size: 20px;
+  }
+  .hv-role {
+    font-size: 16px;
+  }
+  .hv-stat-n {
+    font-size: clamp(32px, 5vh, 44px);
+  }
+  .hv-folder-btn {
+    font-size: 20px;
+    min-height: 56px;
+  }
+  .hv-chat-body {
+    height: clamp(200px, 32svh, 300px);
   }
 }
