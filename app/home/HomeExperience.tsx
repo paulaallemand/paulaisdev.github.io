@@ -113,6 +113,8 @@ function StoriesView({ locale, simple }: StoriesProps) {
       if (!v) return;
       if (slide.scene === s && slide.type === "video") {
         v.currentTime = 0;
+        // iOS Safari exige load() antes de play() quando preload="metadata"
+        if (v.readyState < 2) v.load();
         v.play().catch(() => {});
       } else {
         v.pause();
@@ -270,10 +272,15 @@ function StoriesView({ locale, simple }: StoriesProps) {
           src={LOOP_CLIPS[s]}
           muted
           playsInline
-          loop
           autoPlay={i === 0}
-          preload={i <= 1 ? "auto" : "none"}
+          preload={i === 0 ? "auto" : "metadata"}
           onCanPlay={() => setVideoReady((prev) => ({ ...prev, [s]: true }))}
+          onEnded={(e) => {
+            // Loop manual — mais confiavel que o atributo loop no iOS Safari
+            const v = e.currentTarget;
+            v.currentTime = 0;
+            v.play().catch(() => {});
+          }}
           aria-hidden="true"
         />
       ))}
