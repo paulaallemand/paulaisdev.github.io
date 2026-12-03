@@ -80,6 +80,7 @@ const TOTAL_SLIDES = SLIDES.length;
 function StoriesView({ locale, simple }: StoriesProps) {
   const t = homeCopy[locale];
   const [cur, setCur] = useState(0);
+  const [videoReady, setVideoReady] = useState<Partial<Record<SceneKey, boolean>>>({});
   const videoRefs = useRef<Partial<Record<SceneKey, HTMLVideoElement | null>>>({});
   const touchX = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -119,8 +120,8 @@ function StoriesView({ locale, simple }: StoriesProps) {
     });
     if (timerRef.current) clearTimeout(timerRef.current);
     if (slide.type === "video") {
-      // Fallback: avança depois de 8s se o vídeo não disparar onEnded
-      timerRef.current = setTimeout(() => goTo(cur + 1), 8000);
+      // Timer fixo de 5s para todos os vídeos — garante ritmo uniforme independente da duração do clip
+      timerRef.current = setTimeout(() => goTo(cur + 1), 5000);
     }
     // Slide de texto: sem timer — usuário controla o ritmo
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
@@ -230,16 +231,20 @@ function StoriesView({ locale, simple }: StoriesProps) {
       onTouchEnd={onTouchEnd}
       aria-label="Portfólio — deslize para navegar"
     >
-      {/* barra de progresso: 12 segmentos */}
+      {/* barra de progresso: 12 segmentos — shimmer quando video ainda carrega */}
       <div className="hv-st-progress" aria-hidden="true">
-        {SLIDES.map((_, i) => (
-          <button
-            key={i}
-            className={`hv-st-seg${i < cur ? " done" : i === cur ? " active" : ""}`}
-            onClick={() => goTo(i)}
-            aria-label={`Slide ${i + 1}`}
-          />
-        ))}
+        {SLIDES.map((sl, i) => {
+          const isActive = i === cur;
+          const isVideoLoading = isActive && sl.type === "video" && !videoReady[sl.scene];
+          return (
+            <button
+              key={i}
+              className={`hv-st-seg${i < cur ? " done" : isActive ? " active" : ""}${isVideoLoading ? " loading" : ""}`}
+              onClick={() => goTo(i)}
+              aria-label={`Slide ${i + 1}`}
+            />
+          );
+        })}
       </div>
 
       {/* nav */}
@@ -248,19 +253,27 @@ function StoriesView({ locale, simple }: StoriesProps) {
         <span className="hv-st-nav-txt">Menu</span>
       </div>
 
+      {/* poster estático — garante imagem mesmo quando vídeo não carrega no mobile */}
+      <img
+        className={`hv-st-poster${slide.type === "video" ? " active" : ""}`}
+        src={STILLS[slide.scene]}
+        alt=""
+        aria-hidden="true"
+      />
+
       {/* vídeos (sempre montados, apenas o ativo visível) */}
-      {SCENES.map((s, i) => (
+      {!simple && SCENES.map((s, i) => (
         <video
           key={s}
           ref={(el) => { videoRefs.current[s] = el; }}
           className={`hv-st-video${slide.scene === s && slide.type === "video" ? " active" : ""}`}
-          src={simple ? undefined : LOOP_CLIPS[s]}
-          poster={STILLS[s]}
+          src={LOOP_CLIPS[s]}
           muted
           playsInline
+          loop
           autoPlay={i === 0}
           preload={i <= 1 ? "auto" : "none"}
-          onEnded={() => { if (timerRef.current) clearTimeout(timerRef.current); goTo(cur + 1); }}
+          onCanPlay={() => setVideoReady((prev) => ({ ...prev, [s]: true }))}
           aria-hidden="true"
         />
       ))}
@@ -325,6 +338,7 @@ type FrameProps = {
 
 // Moldura vertical de câmera. Decorativa: aria-hidden.
 function Frame({ scene, simple, onVideo, active, clock }: FrameProps) {
+  const [loaded, setLoaded] = useState(false);
   return (
     <div className="hv-frame-col" aria-hidden="true">
       <div className={`hv-stage hv-sym-${scene}`}>
@@ -338,14 +352,16 @@ function Frame({ scene, simple, onVideo, active, clock }: FrameProps) {
               <img className="hv-still hv-still-bg" src={STILLS[scene]} alt="" />
               <video
                 ref={(el) => onVideo(scene, el)}
-                className="hv-video"
+                className={`hv-video${loaded ? "" : " hv-video-loading"}`}
                 src={CLIPS[scene]}
                 muted
                 playsInline
                 preload={scene === "hero" ? "auto" : "none"}
                 tabIndex={-1}
+                onCanPlay={() => setLoaded(true)}
                 onLoadedMetadata={() => window.dispatchEvent(new Event("scroll"))}
               />
+              {!loaded && <span className="hv-loading-pulse" />}
             </>
           )}
           <span className="hv-rec">REC</span>
