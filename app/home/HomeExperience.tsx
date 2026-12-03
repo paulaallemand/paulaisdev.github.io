@@ -208,11 +208,26 @@ function StoriesView({ locale, simple }: StoriesProps) {
       <div className="hv-st-card">
         <span className="hv-st-eyebrow">{t.nav.path}</span>
         <h2 className="hv-st-card-h2">{t.path.title}</h2>
-        <ul className="hv-st-card-stations">
-          {t.path.stations.map((s) => (
-            <li key={s.name}>{s.name}</li>
-          ))}
-        </ul>
+        <ol className="hv-st-traj-list">
+          {t.path.stations.map((s, i) => {
+            const isLast = i === t.path.stations.length - 1;
+            return (
+              <li key={s.name} className={`hv-st-traj-item${isLast ? " is-current" : ""}`}>
+                <span className="hv-st-traj-year">{s.year}</span>
+                {s.logo ? (
+                  <span className="hv-st-traj-logo" aria-hidden="true">
+                    <img src={s.logo} alt="" />
+                  </span>
+                ) : (
+                  <span className="hv-st-traj-logo hv-st-traj-logo-text" aria-hidden="true">
+                    {s.name.slice(0, 3)}
+                  </span>
+                )}
+                <span className="hv-st-traj-name">{s.name}</span>
+              </li>
+            );
+          })}
+        </ol>
         <span className="hv-st-deco hv-st-deco-block" aria-hidden="true" />
       </div>
     ),
@@ -913,33 +928,34 @@ export default function HomeExperience({ locale }: { locale: HomeLocale }) {
           </div>
         </section>
 
-        {/* 3. Trajetória: mapa de metrô */}
+        {/* 3. Trajetória: lista editorial */}
         <section id="trajetoria" className="hv-scene" ref={setScene("path")}>
           <div className="hv-screen">
             <div className="hv-copy">
               <Title as="h2" className="hv-h2" text={t.path.title} />
-              <div className="hv-metro">
-                {[t.path.stations.slice(0, 3), t.path.stations.slice(3)].map((row, r) => (
-                  <ol key={r} className="hv-row">
-                    {row.map((station, j) => {
-                      const isEnd = r * 3 + j === t.path.stations.length - 1;
-                      return (
-                        <li key={station.name} className={`hv-st${isEnd ? " is-end" : ""}`}>
-                          <span className="hv-node" aria-hidden="true" />
-                          {station.logo ? (
-                            <span className="hv-chip-logo">
-                              <img src={station.logo} alt={station.name} />
-                            </span>
-                          ) : (
-                            <span className="hv-chip-text">{station.name}</span>
-                          )}
-                          {"note" in station && station.note && <span className="hv-note">{station.note}</span>}
-                        </li>
-                      );
-                    })}
-                  </ol>
-                ))}
-              </div>
+              <ol className="hv-traj-list">
+                {t.path.stations.map((station, i) => {
+                  const isLast = i === t.path.stations.length - 1;
+                  return (
+                    <li key={station.name} className={`hv-traj-item${isLast ? " is-current" : ""}`}>
+                      <span className="hv-traj-year">{station.year}</span>
+                      {station.logo ? (
+                        <span className="hv-traj-logo" aria-hidden="true">
+                          <img src={station.logo} alt="" />
+                        </span>
+                      ) : (
+                        <span className="hv-traj-logo hv-traj-logo-text" aria-hidden="true">
+                          {station.name.slice(0, 3)}
+                        </span>
+                      )}
+                      <span className="hv-traj-name">{station.name}</span>
+                      {"note" in station && station.note && (
+                        <span className="hv-traj-note">{station.note}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
               <p className="hv-partners-label">{t.path.partners}</p>
               <ul className="hv-partner-row">
                 {partners.map((p) => (
