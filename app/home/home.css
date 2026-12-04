@@ -1458,6 +1458,12 @@
    ========================================================================== */
 
 .hv-stories {
+  --bg: #f6f6f4;
+  --ink: #1a1a1a;
+  --muted: #4a4a4a;
+  --red: #d4332f;
+  --line: #e4e4e0;
+
   position: relative;
   width: 100vw;
   height: 100svh;
@@ -2016,6 +2022,7 @@
 }
 .hv-st-chat-av-b { background: #1a1a1a; }
 .hv-st-chat-av-r { background: #d4332f; }
+.hv-st-chat-av-g { background: #888; }
 .hv-st-chat-bubble {
   font-size: 11px;
   line-height: 1.45;
@@ -2101,6 +2108,7 @@
   z-index: 2;
   pointer-events: none;
   overflow: hidden;
+  background: #111;
 }
 
 .hv-vhs-scanlines {
@@ -2305,14 +2313,14 @@
   align-items: center;
   gap: 8px;
   padding: 7px 0;
-  border-bottom: 0.5px solid rgba(255,255,255,0.12);
+  border-bottom: 0.5px solid var(--line);
 }
 .hv-st-traj-item:last-child {
   border-bottom: none;
 }
 .hv-st-traj-year {
   font-size: 10px;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--red);
   min-width: 36px;
@@ -2326,7 +2334,7 @@
   height: 24px;
   border-radius: 5px;
   background: #fff;
-  border: 0.5px solid rgba(255,255,255,0.3);
+  border: 0.5px solid var(--line);
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -2342,9 +2350,9 @@
   letter-spacing: -0.02em;
 }
 .hv-st-traj-name {
-  font-size: 15px;
-  font-weight: 300;
-  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
   letter-spacing: -0.01em;
   flex: 1;
   min-width: 0;
@@ -2355,10 +2363,55 @@
 .hv-st-traj-item.is-current .hv-st-traj-name {
   color: var(--red);
 }
+.hv-st-traj-item-extra {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  border-bottom: none;
+  opacity: 0.75;
+}
+.hv-st-traj-item-extra .hv-st-traj-year {
+  visibility: hidden;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .hv-traj-item,
   .hv-st-traj-item {
     transition: none;
+  }
+}
+
+/* === 14. Decorações geométricas — float nos stories === */
+@keyframes hv-deco-float-a {
+  0%,100% { transform: translateY(0px) rotate(0deg); }
+  50%      { transform: translateY(-10px) rotate(4deg); }
+}
+@keyframes hv-deco-float-b {
+  0%,100% { transform: translateY(0px) rotate(0deg); }
+  50%      { transform: translateY(8px) rotate(-3deg); }
+}
+@keyframes hv-deco-float-c {
+  0%,100% { transform: translateY(0px) rotate(0deg); }
+  33%     { transform: translateY(-6px) rotate(2deg); }
+  66%     { transform: translateY(5px) rotate(-2deg); }
+}
+
+.hv-st-deco-circle {
+  animation: hv-deco-float-a 5s ease-in-out infinite;
+  opacity: 0.22;
+}
+.hv-st-deco-circle.hv-st-deco-lg {
+  animation: hv-deco-float-c 7s ease-in-out infinite;
+  opacity: 0.15;
+}
+.hv-st-deco-block {
+  animation: hv-deco-float-b 6s ease-in-out infinite;
+  opacity: 0.07;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hv-st-deco-circle,
+  .hv-st-deco-circle.hv-st-deco-lg,
+  .hv-st-deco-block {
+    animation: none;
   }
 }

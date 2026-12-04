@@ -88,6 +88,8 @@ function StoriesView({ locale, simple }: StoriesProps) {
   const [gameSyms, setGameSyms] = useState<GameSym[]>([]);
   const symIdRef = useRef(0);
   const symIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [fbShown, setFbShown] = useState(0);
+  const fbMsgsRef = useRef<HTMLUListElement | null>(null);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -166,6 +168,23 @@ function StoriesView({ locale, simple }: StoriesProps) {
   };
   const removeSym = (id: number) => setGameSyms((prev) => prev.filter((s) => s.id !== id));
 
+  // Feedbacks: anima mensagens quando o slide de texto de fb está ativo
+  const isFbTextSlide = slide.scene === "fb" && slide.type === "text";
+  useEffect(() => {
+    if (!isFbTextSlide) { setFbShown(0); return; }
+    if (simple) { setFbShown(FEEDBACKS.length); return; }
+    if (fbShown >= FEEDBACKS.length) return;
+    const words = FEEDBACKS[fbShown].text.split(/\s+/).length;
+    const delay = fbShown === 0 ? 400 : Math.min(800, Math.max(350, words * 65));
+    const id = window.setTimeout(() => setFbShown((n) => n + 1), delay);
+    return () => window.clearTimeout(id);
+  }, [isFbTextSlide, fbShown, simple]);
+
+  useEffect(() => {
+    const el = fbMsgsRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [fbShown]);
+
   const onTouchStart = (e: React.TouchEvent) => { touchX.current = e.touches[0].clientX; };
   const onTouchEnd = (e: React.TouchEvent) => {
     if (touchX.current === null) return;
@@ -211,19 +230,31 @@ function StoriesView({ locale, simple }: StoriesProps) {
         <ol className="hv-st-traj-list">
           {t.path.stations.map((s, i) => {
             const isLast = i === t.path.stations.length - 1;
+            const extras = "extras" in s ? s.extras : null;
             return (
-              <li key={s.name} className={`hv-st-traj-item${isLast ? " is-current" : ""}`}>
-                <span className="hv-st-traj-year">{s.year}</span>
-                {s.logo ? (
-                  <span className="hv-st-traj-logo" aria-hidden="true">
-                    <img src={s.logo} alt="" />
-                  </span>
-                ) : (
-                  <span className="hv-st-traj-logo hv-st-traj-logo-text" aria-hidden="true">
-                    {s.name.slice(0, 3)}
-                  </span>
-                )}
-                <span className="hv-st-traj-name">{s.name}</span>
+              <li key={s.name}>
+                <div className={`hv-st-traj-item${isLast ? " is-current" : ""}`}>
+                  <span className="hv-st-traj-year">{s.year}</span>
+                  {s.logo ? (
+                    <span className="hv-st-traj-logo" aria-hidden="true">
+                      <img src={s.logo} alt="" />
+                    </span>
+                  ) : (
+                    <span className="hv-st-traj-logo hv-st-traj-logo-text" aria-hidden="true">
+                      {s.name.slice(0, 3)}
+                    </span>
+                  )}
+                  <span className="hv-st-traj-name">{s.name}</span>
+                </div>
+                {extras && extras.map((ex) => (
+                  <div key={ex.name} className="hv-st-traj-item hv-st-traj-item-extra">
+                    <span className="hv-st-traj-year" aria-hidden="true" />
+                    <span className="hv-st-traj-logo" aria-hidden="true">
+                      <img src={ex.logo} alt="" />
+                    </span>
+                    <span className="hv-st-traj-name">{ex.name}</span>
+                  </div>
+                ))}
               </li>
             );
           })}
@@ -254,10 +285,10 @@ function StoriesView({ locale, simple }: StoriesProps) {
             <span className="hv-st-chat-title">{t.feedbacks.window}</span>
             <span className="hv-st-chat-live">{t.feedbacks.live}</span>
           </div>
-          <ul className="hv-st-chat-msgs">
-            {FEEDBACKS.slice(0, 5).map((f, i) => (
+          <ul ref={fbMsgsRef} className="hv-st-chat-msgs">
+            {FEEDBACKS.slice(0, fbShown).map((f, i) => (
               <li key={i} className={`hv-st-chat-msg${i % 2 === 0 ? " hv-st-chat-msg-l" : " hv-st-chat-msg-r"}`}>
-                <span className={`hv-st-chat-av hv-st-chat-av-${i % 2 === 0 ? "b" : "r"}`}>{f.name[0]}</span>
+                <span className={`hv-st-chat-av hv-st-chat-av-${i % 3 === 0 ? "b" : i % 3 === 1 ? "r" : "g"}`}>{f.name[0]}</span>
                 <span className="hv-st-chat-bubble">{f.text}</span>
               </li>
             ))}

@@ -46,7 +46,7 @@ export const homeCopy = {
       title: "Trajetória",
       stations: [
         { name: "USP", logo: "/img/logos/usp.png", year: "2016" },
-        { name: "{reprograma}", logo: "/img/logos/reprograma.png", note: "Minas Programam e Estação Hack", year: "2018" },
+        { name: "{reprograma}", logo: "/img/logos/reprograma.png", note: "Minas Programam e Estação Hack", year: "2018", extras: [{ name: "Minas Programam", logo: "/img/logos/minas-programam.png" }, { name: "Estação Hack", logo: "/img/logos/estacao-hack.png" }] },
         { name: "Itaú", logo: "/img/logos/itau.png", year: "2019" },
         { name: "Banco BV", logo: "/img/logos/bv.png", year: "2021" },
         { name: "Tera", logo: "/img/logos/tera.png", year: "2022" },
@@ -121,7 +121,7 @@ export const homeCopy = {
       title: "Journey",
       stations: [
         { name: "USP", logo: "/img/logos/usp.png", year: "2016" },
-        { name: "{reprograma}", logo: "/img/logos/reprograma.png", note: "Minas Programam and Estação Hack", year: "2018" },
+        { name: "{reprograma}", logo: "/img/logos/reprograma.png", note: "Minas Programam and Estação Hack", year: "2018", extras: [{ name: "Minas Programam", logo: "/img/logos/minas-programam.png" }, { name: "Estação Hack", logo: "/img/logos/estacao-hack.png" }] },
         { name: "Itaú", logo: "/img/logos/itau.png", year: "2019" },
         { name: "Banco BV", logo: "/img/logos/bv.png", year: "2021" },
         { name: "Tera", logo: "/img/logos/tera.png", year: "2022" },
