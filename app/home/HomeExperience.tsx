@@ -46,8 +46,10 @@ const STILLS: Record<SceneKey, string> = {
 // Ritmo de leitura: cerca de 265 ms por palavra (cerca de 225 palavras por minuto).
 const WORD_MS = 265;
 const FB_DWELL_MS = 10000;
+// Dwell fixo por cena para vídeos maiores que o padrão palavra×tempo.
+const SCENE_DWELL_MS: Partial<Record<SceneKey, number>> = { hero: 24000, work: 18000 };
 // Cenas cujo clipe toca em velocidade natural e segura o último quadro (as demais esticam o clipe no tempo da tela).
-const REALTIME: Partial<Record<SceneKey, boolean>> = { end: true };
+const REALTIME: Partial<Record<SceneKey, boolean>> = { fb: true, end: true };
 
 function fmt(ms: number) {
   const s = Math.floor(ms / 1000);
@@ -621,7 +623,8 @@ export default function HomeExperience({ locale }: { locale: HomeLocale }) {
         continue;
       }
       const words = (el.textContent ?? "").trim().split(/\s+/).filter(Boolean).length;
-      map[key] = Math.min(12000, Math.max(4000, words * WORD_MS));
+      const wordDwell = Math.min(12000, Math.max(4000, words * WORD_MS));
+      map[key] = SCENE_DWELL_MS[key] ?? wordDwell;
     }
     dwellRef.current = map;
   }, [ready]);
