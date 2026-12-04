@@ -554,12 +554,15 @@ export default function HomeExperience({ locale }: { locale: HomeLocale }) {
     } catch {
       stored = null;
     }
+    const onMobile = window.matchMedia("(max-width: 1023px)").matches;
     let on = false;
     if (stored === "1") on = true;
     else if (stored === "0") on = false;
     else
       on =
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        // No mobile, prefers-reduced-motion não ativa automático (iOS ativa por padrão).
+        // Usuário escolhe pelo banner. Contrast e forced-colors ativam em qualquer tela.
+        (!onMobile && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
         window.matchMedia("(prefers-contrast: more)").matches ||
         window.matchMedia("(forced-colors: active)").matches;
     setSimple(on);
