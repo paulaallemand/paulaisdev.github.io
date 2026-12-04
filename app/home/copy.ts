@@ -34,10 +34,10 @@ export const homeCopy = {
     work: {
       title: "Trabalho",
       items: [
-        { name: "Consultoria", subs: ["Automação e IA", "Fale comigo"] },
+        { name: "Consultoria", subs: ["Automação e IA", "Fale comigo"], subHrefs: [null, "#contato"] },
         { name: "Trilhas", subs: ["Plataforma de estudo", "Aprenda agora"], href: "https://agente.paulaallemand.com/" },
         { name: "Projetos", subs: ["Trilha", "Plataforma Financeira", "Baixada Vacinada", "Travel Mapper"] },
-        { name: "Currículo", subs: ["PDF"], href: "/docs/Paula-Allemand-Resume.pdf" },
+        { name: "Currículo", subs: ["PDF"], href: "/docs/Paula-Allemand-Resume.pdf", subHrefs: ["/docs/Paula-Allemand-Resume.pdf"] },
       ],
       open: "Abrir",
       close: "Fechar",
@@ -109,10 +109,10 @@ export const homeCopy = {
     work: {
       title: "Work",
       items: [
-        { name: "Consulting", subs: ["Automation and AI", "Get in touch"] },
+        { name: "Consulting", subs: ["Automation and AI", "Get in touch"], subHrefs: [null, "#contact"] },
         { name: "Training", subs: ["Study platform", "Learn now"], href: "https://agente.paulaallemand.com/" },
         { name: "Projects", subs: ["Trail", "Financial Platform", "Baixada Vacinada", "Travel Mapper"] },
-        { name: "Resume", subs: ["PDF"], href: "/docs/Paula-Allemand-Resume.pdf" },
+        { name: "Resume", subs: ["PDF"], href: "/docs/Paula-Allemand-Resume.pdf", subHrefs: ["/docs/Paula-Allemand-Resume.pdf"] },
       ],
       open: "Open",
       close: "Close",

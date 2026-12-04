@@ -10,7 +10,7 @@ const PREF_KEY = "hv-simple";
 const BANNER_KEY = "hv-banner";
 const AGENT_URL = "https://agente.paulaallemand.com/";
 const LINKEDIN = "https://www.linkedin.com/in/paulaallemand/";
-const GITHUB = "https://github.com/paulaisdev";
+const GITHUB = "https://github.com/paulaallemand";
 
 type SceneKey = "hero" | "work" | "path" | "talk" | "fb" | "end";
 const SCENES: SceneKey[] = ["hero", "work", "path", "talk", "fb", "end"];
@@ -47,7 +47,7 @@ const STILLS: Record<SceneKey, string> = {
 const WORD_MS = 265;
 const FB_DWELL_MS = 10000;
 // Cenas cujo clipe toca em velocidade natural e segura o último quadro (as demais esticam o clipe no tempo da tela).
-const REALTIME: Partial<Record<SceneKey, boolean>> = { fb: true, end: true };
+const REALTIME: Partial<Record<SceneKey, boolean>> = { end: true };
 
 function fmt(ms: number) {
   const s = Math.floor(ms / 1000);
@@ -938,9 +938,14 @@ export default function HomeExperience({ locale }: { locale: HomeLocale }) {
                       </button>
                       <div id={panelId} className="hv-folder-panel" hidden={!open}>
                         <ul>
-                          {item.subs.map((sub) => (
-                            <li key={sub}>{sub}</li>
-                          ))}
+                          {item.subs.map((sub, si) => {
+                            const subHref = "subHrefs" in item ? ((item.subHrefs as unknown) as (string | null)[])[si] : null;
+                            return (
+                              <li key={sub}>
+                                {subHref ? <a href={subHref}>{sub}</a> : sub}
+                              </li>
+                            );
+                          })}
                         </ul>
                         {"href" in item && item.href && (
                           <p>
