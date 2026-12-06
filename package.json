@@ -12,10 +12,10 @@
     "test:e2e:debug": "playwright test --debug"
   },
   "dependencies": {
-    "next": "16.4.2",
+    "next": "^16.5.0",
+    "posthog-js": "^1.150.0",
     "react": "19.0.0-rc.1",
-    "react-dom": "19.0.0-rc.1",
-    "posthog-js": "^1.150.0"
+    "react-dom": "19.0.0-rc.1"
   },
   "devDependencies": {
     "@next/mdx": "^16.4.2",
