@@ -112,6 +112,14 @@ function StoriesView({ locale, simple }: StoriesProps) {
 
   const slide = SLIDES[cur];
   const isCurrentVideoLoading = slide.type === "video" && !videoReady[slide.scene];
+  // Garante mínimo de 1.5s de exibição do game, mesmo em conexões rápidas
+  const [gameVisible, setGameVisible] = useState(false);
+  useEffect(() => {
+    if (slide.type !== "video") { setGameVisible(false); return; }
+    setGameVisible(true);
+    const t = setTimeout(() => setGameVisible(false), 1500);
+    return () => clearTimeout(t);
+  }, [cur]);
 
   // Vídeo: toca o da cena ativa, pausa os outros.
   // Slide de texto: não avança sozinho — só por toque.
@@ -138,9 +146,9 @@ function StoriesView({ locale, simple }: StoriesProps) {
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
   }, [cur]);
 
-  // Game de simbolos: spawnea quando video esta carregando, para quando pronto
+  // Game de simbolos: spawnea por 1.5s ou enquanto video carrega
   useEffect(() => {
-    if (!isCurrentVideoLoading || simple) {
+    if ((!isCurrentVideoLoading && !gameVisible) || simple) {
       setGameSyms([]);
       if (symIntervalRef.current) { clearInterval(symIntervalRef.current); symIntervalRef.current = null; }
       return;
@@ -162,7 +170,7 @@ function StoriesView({ locale, simple }: StoriesProps) {
     for (let i = 0; i < 4; i++) setTimeout(spawnSym, i * 350);
     symIntervalRef.current = setInterval(spawnSym, 1400);
     return () => { if (symIntervalRef.current) { clearInterval(symIntervalRef.current); symIntervalRef.current = null; } };
-  }, [isCurrentVideoLoading, simple]);
+  }, [isCurrentVideoLoading, gameVisible, simple]);
 
   const popSym = (id: number) => {
     setGameSyms((prev) => prev.map((s) => s.id === id ? { ...s, popping: true } : s));
@@ -284,14 +292,18 @@ function StoriesView({ locale, simple }: StoriesProps) {
         <span className="hv-st-eyebrow">{t.feedbacks.title}</span>
         <div className="hv-st-chat">
           <div className="hv-st-chat-header">
+            <span className="hv-st-chat-dots" aria-hidden="true"><i /><i /><i /></span>
             <span className="hv-st-chat-title">{t.feedbacks.window}</span>
             <span className="hv-st-chat-live">{t.feedbacks.live}</span>
           </div>
           <ul ref={fbMsgsRef} className="hv-st-chat-msgs">
             {FEEDBACKS.slice(0, fbShown).map((f, i) => (
-              <li key={i} className={`hv-st-chat-msg${i % 2 === 0 ? " hv-st-chat-msg-l" : " hv-st-chat-msg-r"}`}>
+              <li key={i} className="hv-st-chat-msg">
                 <span className={`hv-st-chat-av hv-st-chat-av-${i % 3 === 0 ? "b" : i % 3 === 1 ? "r" : "g"}`}>{f.name[0]}</span>
-                <span className="hv-st-chat-bubble">{f.text}</span>
+                <div className="hv-st-chat-content">
+                  <p className="hv-st-chat-meta"><strong>{f.name}</strong> <time>{f.time}</time></p>
+                  <span className="hv-st-chat-bubble">{f.text}</span>
+                </div>
               </li>
             ))}
           </ul>
@@ -379,8 +391,8 @@ function StoriesView({ locale, simple }: StoriesProps) {
           <span className="hv-st-chip hv-st-chip-2" aria-hidden="true">{CHIPS[slide.scene][1]}</span>
         </>
       )}
-      {/* game de simbolos durante o carregamento do video */}
-      {isCurrentVideoLoading && !simple && (
+      {/* game de simbolos durante o carregamento do video (mínimo 1.5s) */}
+      {(isCurrentVideoLoading || gameVisible) && !simple && (
         <div className="hv-st-game" aria-hidden="true">
           {gameSyms.map((s) => (
             <button
@@ -452,6 +464,18 @@ type FrameProps = {
 function Frame({ scene, simple, onVideo, active, clock }: FrameProps) {
   const [loaded, setLoaded] = useState(false);
   const [tcSecs, setTcSecs] = useState(0);
+  const canPlayRef = useRef(false);
+  const minTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    // Reinicia ao trocar de cena
+    setLoaded(false);
+    canPlayRef.current = false;
+    minTimerRef.current = setTimeout(() => {
+      minTimerRef.current = null;
+      if (canPlayRef.current) setLoaded(true);
+    }, 1500);
+    return () => { if (minTimerRef.current) clearTimeout(minTimerRef.current); };
+  }, [scene]);
   useEffect(() => {
     if (loaded) return;
     const id = setInterval(() => setTcSecs((s) => (s + 1) % 60), 1000);
@@ -476,7 +500,11 @@ function Frame({ scene, simple, onVideo, active, clock }: FrameProps) {
                 playsInline
                 preload={scene === "hero" ? "auto" : "none"}
                 tabIndex={-1}
-                onCanPlay={() => setLoaded(true)}
+                onCanPlay={() => {
+                  canPlayRef.current = true;
+                  // Só marca como carregado após mínimo de 1.5s (ver useEffect de scene)
+                  if (!minTimerRef.current) setLoaded(true);
+                }}
                 onLoadedMetadata={() => window.dispatchEvent(new Event("scroll"))}
               />
               {!loaded && (
