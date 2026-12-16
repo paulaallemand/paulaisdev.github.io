@@ -191,6 +191,37 @@ function StoriesView({ locale, simple }: StoriesProps) {
   const [fbShown, setFbShown] = useState(0);
   const fbMsgsRef = useRef<HTMLUListElement | null>(null);
 
+  // Deck de cards (Palestras)
+  const [deck, setDeck] = useState(0);
+  const [dx, setDx] = useState(0);
+  const deckDrag = useRef<{ x: number } | null>(null);
+  const deckMoved = useRef(false);
+  const n = talkPhotos.length;
+  const stepDeck = (dir: number) => setDeck((i) => (i + dir + n) % n);
+  const onDeckDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (simple || (e.target as HTMLElement).closest("a")) return;
+    deckDrag.current = { x: e.clientX };
+    deckMoved.current = false;
+  };
+  const onDeckMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!deckDrag.current) return;
+    const delta = e.clientX - deckDrag.current.x;
+    if (Math.abs(delta) > 6) deckMoved.current = true;
+    setDx(delta);
+  };
+  const onDeckUp = () => {
+    if (!deckDrag.current) return;
+    deckDrag.current = null;
+    if (dx < -60) stepDeck(1);
+    else if (dx > 60) stepDeck(-1);
+    setDx(0);
+  };
+  const onDeckClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (simple || (e.target as HTMLElement).closest("a")) return;
+    if (deckMoved.current) { deckMoved.current = false; return; }
+    stepDeck(1);
+  };
+
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
