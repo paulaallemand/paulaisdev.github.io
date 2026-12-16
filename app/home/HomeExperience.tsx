@@ -32,6 +32,14 @@ const LOOP_CLIPS: Record<SceneKey, string> = {
   fb: "/media/fb-loop.mp4",
   end: "/media/end-loop.mp4",
 };
+const LOOP_CLIPS_WEBM: Record<SceneKey, string> = {
+  hero: "/media/hero-loop.webm",
+  work: "/media/work-loop.webm",
+  path: "/media/path-loop.webm",
+  talk: "/media/talk-loop.webm",
+  fb: "/media/fb-loop.webm",
+  end: "/media/end-loop.webm",
+};
 
 const STILLS: Record<SceneKey, string> = {
   hero: "/media/still-hero.webp",
@@ -546,7 +554,6 @@ function StoriesView({ locale, simple }: StoriesProps) {
           key={s}
           ref={(el) => { videoRefs.current[s] = el; }}
           className={`hv-st-video${slide.scene === s && slide.type === "video" ? " active" : ""}`}
-          src={LOOP_CLIPS[s]}
           muted
           playsInline
           autoPlay={i === 0}
@@ -559,7 +566,10 @@ function StoriesView({ locale, simple }: StoriesProps) {
             v.play().catch(() => {});
           }}
           aria-hidden="true"
-        />
+        >
+          <source src={LOOP_CLIPS_WEBM[s]} type="video/webm" />
+          <source src={LOOP_CLIPS[s]} type="video/mp4" />
+        </video>
       ))}
       {slide.type === "video" && (
         <div className="hv-st-scrim" aria-hidden="true" />
