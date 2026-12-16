@@ -6,6 +6,7 @@ export default function Footer() {
   const pathname = usePathname() ?? "/";
   // Home nova traz o fechamento próprio (seção Fim).
   if (/^\/(pt-BR|en)?\/?$/.test(pathname)) return null;
+  if (/^\/consultoria(\/.*)?$/.test(pathname)) return null;
   return (
     <footer className="footer">
       <div className="container">

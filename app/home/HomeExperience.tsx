@@ -80,13 +80,103 @@ const SLIDES: Slide[] = SCENES.flatMap((s) => [
 ]);
 const TOTAL_SLIDES = SLIDES.length;
 
+function useStoryGestures({
+  simple,
+  onTapLeft,
+  onTapRight,
+  onHoldStart,
+  onHoldEnd,
+  onSwipeLeft,
+  onSwipeRight,
+  onSwipeDown,
+}: {
+  simple: boolean;
+  onTapLeft: () => void;
+  onTapRight: () => void;
+  onHoldStart: () => void;
+  onHoldEnd: () => void;
+  onSwipeLeft: () => void;
+  onSwipeRight: () => void;
+  onSwipeDown: () => void;
+}) {
+  const start = useRef<{ x: number; y: number; time: number } | null>(null);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const holdActive = useRef(false);
+  const didMove = useRef(false);
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    start.current = { x: t.clientX, y: t.clientY, time: Date.now() };
+    holdActive.current = false;
+    didMove.current = false;
+    if (!simple) {
+      holdTimer.current = setTimeout(() => {
+        if (!didMove.current) {
+          holdActive.current = true;
+          onHoldStart();
+        }
+      }, 500);
+    }
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    if (!start.current) return;
+    const dx = e.touches[0].clientX - start.current.x;
+    const dy = e.touches[0].clientY - start.current.y;
+    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+      didMove.current = true;
+      if (holdTimer.current) { clearTimeout(holdTimer.current); holdTimer.current = null; }
+    }
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (!start.current) return;
+    if (holdTimer.current) { clearTimeout(holdTimer.current); holdTimer.current = null; }
+
+    if (holdActive.current) {
+      holdActive.current = false;
+      onHoldEnd();
+      start.current = null;
+      return;
+    }
+
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.current.x;
+    const dy = t.clientY - start.current.y;
+    const dt = Date.now() - start.current.time;
+    start.current = null;
+
+    const absDx = Math.abs(dx);
+    const absDy = Math.abs(dy);
+
+    if (absDx > 40 && absDx > absDy) {
+      dx < 0 ? onSwipeLeft() : onSwipeRight();
+      return;
+    }
+    if (!simple && dy > 60 && absDy > absDx) {
+      onSwipeDown();
+      return;
+    }
+    if (dt < 200 && absDx < 10 && absDy < 10) {
+      if (!simple) {
+        t.clientX < window.innerWidth / 2 ? onTapLeft() : onTapRight();
+      } else {
+        onTapRight();
+      }
+    }
+  };
+
+  return { onTouchStart, onTouchMove, onTouchEnd };
+}
+
 function StoriesView({ locale, simple }: StoriesProps) {
   const t = homeCopy[locale];
   const [cur, setCur] = useState(0);
   const [videoReady, setVideoReady] = useState<Partial<Record<SceneKey, boolean>>>({});
   const videoRefs = useRef<Partial<Record<SceneKey, HTMLVideoElement | null>>>({});
-  const touchX = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timerStartRef = useRef<number | null>(null);
+  const timerRemainingRef = useRef<number>(5000);
   const [gameSyms, setGameSyms] = useState<GameSym[]>([]);
   const symIdRef = useRef(0);
   const symIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -138,13 +228,45 @@ function StoriesView({ locale, simple }: StoriesProps) {
       }
     });
     if (timerRef.current) clearTimeout(timerRef.current);
+    timerRemainingRef.current = 5000;
     if (slide.type === "video") {
       // Timer fixo de 5s para todos os vídeos — garante ritmo uniforme independente da duração do clip
+      timerStartRef.current = Date.now();
       timerRef.current = setTimeout(() => goTo(cur + 1), 5000);
+    } else {
+      timerStartRef.current = null;
     }
     // Slide de texto: sem timer — usuário controla o ritmo
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
   }, [cur]);
+
+  const pauseTimer = () => {
+    if (timerRef.current && timerStartRef.current !== null) {
+      const elapsed = Date.now() - timerStartRef.current;
+      timerRemainingRef.current = Math.max(0, timerRemainingRef.current - elapsed);
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+      timerStartRef.current = null;
+    }
+  };
+
+  const resumeTimer = () => {
+    if (slide.type === "video" && timerRef.current === null && timerRemainingRef.current > 0) {
+      timerStartRef.current = Date.now();
+      timerRef.current = setTimeout(() => goTo(cur + 1), timerRemainingRef.current);
+    }
+  };
+
+  const gestures = useStoryGestures({
+    simple,
+    onTapLeft: () => goTo(cur - 1),
+    onTapRight: () => goTo(cur + 1),
+    onHoldStart: pauseTimer,
+    onHoldEnd: resumeTimer,
+    onSwipeLeft: () => goTo(cur + 1),
+    onSwipeRight: () => goTo(cur - 1),
+    onSwipeDown: () => { /* estrutura pronta para dismiss futuro */ },
+  });
 
   // Game de simbolos: spawnea por 1.5s ou enquanto video carrega
   useEffect(() => {
@@ -195,13 +317,6 @@ function StoriesView({ locale, simple }: StoriesProps) {
     if (el) el.scrollTop = el.scrollHeight;
   }, [fbShown]);
 
-  const onTouchStart = (e: React.TouchEvent) => { touchX.current = e.touches[0].clientX; };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (touchX.current === null) return;
-    const dx = e.changedTouches[0].clientX - touchX.current;
-    touchX.current = null;
-    if (Math.abs(dx) > 40) dx < 0 ? goTo(cur + 1) : goTo(cur - 1);
-  };
 
   // Conteúdo dos slides de texto — identidade visual off-white
   const textSlide: Record<SceneKey, React.ReactNode> = {
@@ -326,8 +441,9 @@ function StoriesView({ locale, simple }: StoriesProps) {
   return (
     <div
       className="hv-stories"
-      onTouchStart={onTouchStart}
-      onTouchEnd={onTouchEnd}
+      onTouchStart={gestures.onTouchStart}
+      onTouchMove={gestures.onTouchMove}
+      onTouchEnd={gestures.onTouchEnd}
       aria-label="Portfólio — deslize para navegar"
     >
       {/* barra de progresso: 12 segmentos — shimmer quando video ainda carrega */}
@@ -429,8 +545,8 @@ function StoriesView({ locale, simple }: StoriesProps) {
         </div>
       )}
 
-      {/* tap zones — apenas em slides de vídeo */}
-      {slide.type === "video" && (
+      {/* tap zones — apenas em slides de vídeo na versão acessível (versão completa usa o hook de gestos) */}
+      {slide.type === "video" && simple && (
         <>
           <button className="hv-st-tap hv-st-tap-prev" onClick={() => goTo(cur - 1)} aria-label="Anterior" disabled={cur === 0} />
           <button className="hv-st-tap hv-st-tap-next" onClick={() => goTo(cur + 1)} aria-label="Próximo" disabled={cur === TOTAL_SLIDES - 1} />

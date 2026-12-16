@@ -2442,3 +2442,35 @@
     animation: none;
   }
 }
+
+/* ---- Palestras: sem vídeo, cards em evidência ---- */
+#palestras .hv-frame-col {
+  display: none;
+}
+#palestras .hv-screen {
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+#palestras .hv-copy {
+  grid-column: 1;
+  width: 100%;
+  max-width: 820px;
+}
+#palestras .hv-deck {
+  width: 300px;
+  height: 420px;
+}
+#palestras .hv-card {
+  width: 300px;
+  height: 420px;
+}
+
+/* mobile: remove sticky frame, copy sem padding extra */
+@media (max-width: 1023px) {
+  #palestras .hv-screen {
+    flex-direction: column;
+  }
+  #palestras .hv-copy {
+    padding-bottom: var(--s-5);
+  }
+}

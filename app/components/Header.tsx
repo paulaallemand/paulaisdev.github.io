@@ -10,6 +10,7 @@ export default function Header() {
   const pathname = usePathname() ?? "/";
   // Home nova (app/home) traz o próprio cabeçalho.
   if (/^\/(pt-BR|en)?\/?$/.test(pathname)) return null;
+  if (/^\/consultoria(\/.*)?$/.test(pathname)) return null;
 
   return (
     <header id="header" className="header">
