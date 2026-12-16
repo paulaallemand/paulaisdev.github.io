@@ -1,13 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Script from "next/script";
 import "./consultoria.css";
 
 const PREF_KEY = "hv-simple";
+const EMAILJS_PUBLIC = "eTGo5la7X-EKJYVCf";
+const EMAILJS_SERVICE = "service_4eycoik";
+const EMAILJS_TEMPLATE = "template_ea3bpne";
 
 export default function ConsultoriaPage() {
   const [simple, setSimple] = useState(false);
+  const [formStatus, setFormStatus] = useState<"idle" | "sending" | "ok" | "err">("idle");
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     const stored = localStorage.getItem(PREF_KEY);
@@ -19,6 +25,20 @@ export default function ConsultoriaPage() {
     const next = !simple;
     setSimple(next);
     try { localStorage.setItem(PREF_KEY, next ? "1" : "0"); } catch {}
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!formRef.current) return;
+    setFormStatus("sending");
+    try {
+      const emailjs = (window as any).emailjs;
+      await emailjs.sendForm(EMAILJS_SERVICE, EMAILJS_TEMPLATE, formRef.current);
+      setFormStatus("ok");
+      formRef.current.reset();
+    } catch {
+      setFormStatus("err");
+    }
   }
 
   return (
@@ -114,26 +134,53 @@ export default function ConsultoriaPage() {
         </div>
       </section>
 
-      {/* tela 4 — CTA final */}
-      <section className="cv-section cv-final" id="contato" aria-label="Contato">
-        <div className="cv-final-left">
+      {/* tela 4 — formulário de contato */}
+      <section className="cv-section cv-contact" id="contato" aria-label="Contato">
+        <div className="cv-contact-left">
           <h2 className="cv-final-title">
-            Pronta para<br />
-            <span className="red">começar?</span>
+            Vamos<br />
+            <span className="red">conversar?</span>
           </h2>
+          <p className="cv-contact-note">Videochamada · resposta em até 48h</p>
         </div>
-        <div className="cv-final-right">
-          <a
-            href="https://www.linkedin.com/in/paulaallemand/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="cv-cta cv-cta-final"
-          >
-            Fale comigo →
-          </a>
-          <p className="cv-cta-note">Videochamada · resposta em até 48h</p>
+        <div className="cv-contact-right">
+          {formStatus === "ok" ? (
+            <p className="cv-form-ok">Mensagem enviada. Falo com você em breve.</p>
+          ) : (
+            <form ref={formRef} onSubmit={handleSubmit} className="cv-form" noValidate>
+              <div className="cv-field">
+                <label htmlFor="from_name">Nome</label>
+                <input id="from_name" name="from_name" type="text" required placeholder="Seu nome" />
+              </div>
+              <div className="cv-field">
+                <label htmlFor="reply_to">E-mail</label>
+                <input id="reply_to" name="reply_to" type="email" required placeholder="seu@email.com" />
+              </div>
+              <div className="cv-consent">
+                <input id="consent" type="checkbox" required />
+                <label htmlFor="consent">
+                  Concordo com a{" "}
+                  <a href="/consultoria/privacidade" target="_blank" rel="noopener">
+                    política de privacidade
+                  </a>
+                </label>
+              </div>
+              {formStatus === "err" && (
+                <p className="cv-form-err">Algo deu errado. Tente novamente ou escreva para contato@paulaallemand.com.</p>
+              )}
+              <button type="submit" className="cv-cta" disabled={formStatus === "sending"}>
+                {formStatus === "sending" ? "Enviando..." : "Enviar mensagem →"}
+              </button>
+            </form>
+          )}
         </div>
       </section>
+
+      <Script
+        src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"
+        strategy="lazyOnload"
+        onLoad={() => (window as any).emailjs.init(EMAILJS_PUBLIC)}
+      />
     </div>
   );
 }

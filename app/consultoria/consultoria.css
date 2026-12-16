@@ -244,17 +244,19 @@
   margin-top: 16px;
 }
 
-/* ---- CTA final ---- */
-.cv-final {
+/* ---- Formulário de contato ---- */
+.cv-contact {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 40svh;
+  min-height: 50svh;
 }
-.cv-final-left {
+.cv-contact-left {
   padding: 56px 48px 56px 40px;
   border-right: 1.5px solid #1a1a1a;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
 }
 .cv-final-title {
   font-size: 36px;
@@ -262,12 +264,68 @@
   color: #1a1a1a;
   line-height: 1.1;
 }
-.cv-final-right {
+.cv-contact-note {
+  font-size: 14px;
+  color: #666;
+}
+.cv-contact-right {
   padding: 56px 40px 56px 48px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 12px;
+}
+.cv-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cv-field label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1a1a1a;
+}
+.cv-field input {
+  padding: 10px 14px;
+  border: 1.5px solid #1a1a1a;
+  background: transparent;
+  font-family: inherit;
+  font-size: 15px;
+  color: #1a1a1a;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.cv-field input:focus { border-color: #d4332f; }
+.cv-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: #444;
+}
+.cv-consent input[type="checkbox"] {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: #d4332f;
+}
+.cv-consent a { color: #d4332f; text-decoration: underline; }
+.cv-form-ok {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a1a;
+  padding: 24px 0;
+}
+.cv-form-err {
+  font-size: 13px;
+  color: #d4332f;
 }
 
 /* ============================================================
@@ -335,20 +393,20 @@
   }
   .cv-quote { font-size: 17px; }
 
-  .cv-final {
+  .cv-contact {
     grid-template-columns: 1fr;
     min-height: auto;
   }
-  .cv-final-left {
+  .cv-contact-left {
     padding: 32px 20px 24px;
     border-right: none;
     border-bottom: 1.5px solid #1a1a1a;
   }
-  .cv-final-right {
+  .cv-contact-right {
     padding: 32px 20px 40px;
   }
   .cv-final-title { font-size: 28px; }
-  .cv-cta-final {
+  .cv-cta {
     width: 100%;
     text-align: center;
   }
@@ -364,7 +422,7 @@
 .cv-simple .cv-hero,
 .cv-simple .cv-result,
 .cv-simple .cv-proof,
-.cv-simple .cv-final {
+.cv-simple .cv-contact {
   display: block;
 }
 .cv-simple .cv-hero-right,
@@ -375,8 +433,8 @@
 .cv-simple .cv-result-left,
 .cv-simple .cv-result-right,
 .cv-simple .cv-proof-cell,
-.cv-simple .cv-final-left,
-.cv-simple .cv-final-right {
+.cv-simple .cv-contact-left,
+.cv-simple .cv-contact-right {
   border: none;
   padding: 32px 40px;
 }

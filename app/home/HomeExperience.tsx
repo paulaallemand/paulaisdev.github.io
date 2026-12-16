@@ -388,7 +388,7 @@ function StoriesView({ locale, simple }: StoriesProps) {
       </div>
     ),
     talk: (
-      <div className="hv-st-card">
+      <div className="hv-st-card hv-st-card-talk">
         <span className="hv-st-eyebrow">{t.nav.talks}</span>
         <h2 className="hv-st-card-h2">{t.talks.title}</h2>
         <div className="hv-st-card-stats">
@@ -399,7 +399,53 @@ function StoriesView({ locale, simple }: StoriesProps) {
             </div>
           ))}
         </div>
-        <span className="hv-st-deco hv-st-deco-circle" aria-hidden="true" />
+        <div
+          className={`hv-deck hv-st-deck${dx !== 0 ? " is-dragging" : ""}`}
+          onPointerDown={onDeckDown}
+          onPointerMove={onDeckMove}
+          onPointerUp={onDeckUp}
+          onPointerCancel={onDeckUp}
+          onClick={onDeckClick}
+        >
+          {talkPhotos.map((photo, i) => {
+            const d = (i - deck + n) % n;
+            const front = d === 0;
+            const visible = d <= 3;
+            const style: CSSProperties = visible
+              ? {
+                  transform: `translate(${d * 10 + (front ? dx : 0)}px, ${-d * 6}px) rotate(${d * 2.5 + (front ? dx / 30 : 0)}deg)`,
+                  zIndex: 10 - d,
+                  opacity: 1,
+                }
+              : { transform: "translate(0px, 30px) scale(0.92)", zIndex: 0, opacity: 0 };
+            return (
+              <figure
+                key={photo.src}
+                className={`hv-card${front ? " is-front" : ""}`}
+                style={style}
+                aria-hidden={front ? undefined : true}
+              >
+                <div className="hv-card-inner">
+                  <div className="hv-card-face hv-card-front">
+                    <span className="hv-card-no">{String(i + 1).padStart(2, "0")}</span>
+                    <strong className="hv-card-title">{photo.title}</strong>
+                    <span className="hv-card-hint">{t.talks.hint}</span>
+                  </div>
+                  <div className="hv-card-face hv-card-back">
+                    <img src={photo.src} alt={front ? photo.title : ""} loading="lazy" draggable={false} />
+                    <figcaption className="hv-card-cap">
+                      <strong>{photo.title}</strong>
+                      <span>{photo.desc}</span>
+                      {"href" in photo && photo.href && front && (
+                        <a href={photo.href} target="_blank" rel="noopener">{t.talks.link}</a>
+                      )}
+                    </figcaption>
+                  </div>
+                </div>
+              </figure>
+            );
+          })}
+        </div>
       </div>
     ),
     fb: (

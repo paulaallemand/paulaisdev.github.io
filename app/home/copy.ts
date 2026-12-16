@@ -36,8 +36,8 @@ export const homeCopy = {
       items: [
         { name: "Consultoria", subs: ["Automação e IA", "Para profissionais não técnicos", "Fale comigo"], href: "/consultoria", subHrefs: [null, null, "/consultoria#contato"] },
         { name: "Trilhas", subs: ["Plataforma de aprendizado", "Acessar plataforma"], href: "https://agente.paulaallemand.com/", subHrefs: [null, "https://agente.paulaallemand.com/"] },
-        { name: "Projetos", subs: ["Baixada Vacinada", "Travel Mapper", "Plataforma Financeira"] },
-        { name: "Currículo", subs: ["Engenheira de software · BTG Pactual", "Baixar PDF"], href: "/docs/Paula-Allemand-Resume.pdf", subHrefs: [null, "/docs/Paula-Allemand-Resume.pdf"] },
+        { name: "Projetos", subs: ["Baixada Vacinada", "Travel Mapper", "Plataforma Financeira"], subHrefs: ["https://somostera.com", null, null] },
+        { name: "Currículo", subs: ["Engenheira de software · BTG Pactual", "Ver currículo"], href: "/docs/Paula-Allemand-Resume.pdf", subHrefs: [null, "/docs/Paula-Allemand-Resume.pdf"] },
       ],
       open: "Abrir",
       close: "Fechar",
@@ -111,8 +111,8 @@ export const homeCopy = {
       items: [
         { name: "Consulting", subs: ["Automation and AI", "For non-technical professionals", "Get in touch"], href: "/consultoria", subHrefs: [null, null, "/consultoria#contato"] },
         { name: "Trilhas", subs: ["Learning platform", "Open platform"], href: "https://agente.paulaallemand.com/", subHrefs: [null, "https://agente.paulaallemand.com/"] },
-        { name: "Projects", subs: ["Baixada Vacinada", "Travel Mapper", "Financial Platform"] },
-        { name: "Resume", subs: ["Software engineer · BTG Pactual", "Download PDF"], href: "/docs/Paula-Allemand-Resume.pdf", subHrefs: [null, "/docs/Paula-Allemand-Resume.pdf"] },
+        { name: "Projects", subs: ["Baixada Vacinada", "Travel Mapper", "Financial Platform"], subHrefs: ["https://somostera.com", null, null] },
+        { name: "Resume", subs: ["Software engineer · BTG Pactual", "View resume"], href: "/docs/Paula-Allemand-Resume.pdf", subHrefs: [null, "/docs/Paula-Allemand-Resume.pdf"] },
       ],
       open: "Open",
       close: "Close",
