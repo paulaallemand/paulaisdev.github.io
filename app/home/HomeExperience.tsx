@@ -211,6 +211,23 @@ function StoriesView({ locale, simple }: StoriesProps) {
     return () => clearTimeout(t);
   }, [cur]);
 
+  // Pré-carrega o vídeo da próxima cena de vídeo para reduzir espera.
+  useEffect(() => {
+    if (simple) return;
+    // Encontra a próxima cena de tipo "video" após o slide atual
+    for (let i = cur + 1; i < SLIDES.length; i++) {
+      if (SLIDES[i].type === "video") {
+        const nextScene = SLIDES[i].scene;
+        const v = videoRefs.current[nextScene];
+        if (v && v.preload === "none") {
+          v.preload = "metadata";
+          v.load();
+        }
+        break;
+      }
+    }
+  }, [cur, simple]);
+
   // Vídeo: toca o da cena ativa, pausa os outros.
   // Slide de texto: não avança sozinho — só por toque.
   // Slide de vídeo: avança ao terminar (onEnded), ou após fallback de 8s caso metadata não carregue.
@@ -220,7 +237,7 @@ function StoriesView({ locale, simple }: StoriesProps) {
       if (!v) return;
       if (slide.scene === s && slide.type === "video") {
         v.currentTime = 0;
-        // iOS Safari exige load() antes de play() quando preload="metadata"
+        // iOS Safari exige load() antes de play() quando preload="none"
         if (v.readyState < 2) v.load();
         v.play().catch(() => {});
       } else {
@@ -520,6 +537,7 @@ function StoriesView({ locale, simple }: StoriesProps) {
         src={STILLS[slide.scene]}
         alt=""
         aria-hidden="true"
+        fetchPriority={slide.scene === "hero" ? "high" : "auto"}
       />
 
       {/* vídeos (sempre montados, apenas o ativo visível) */}
@@ -532,7 +550,7 @@ function StoriesView({ locale, simple }: StoriesProps) {
           muted
           playsInline
           autoPlay={i === 0}
-          preload={i === 0 ? "auto" : "metadata"}
+          preload={i === 0 ? "auto" : "none"}
           onCanPlay={() => setVideoReady((prev) => ({ ...prev, [s]: true }))}
           onEnded={(e) => {
             // Loop manual — mais confiavel que o atributo loop no iOS Safari
@@ -650,10 +668,10 @@ function Frame({ scene, simple, onVideo, active, clock }: FrameProps) {
         <span className="hv-shape" />
         <div className="hv-frame">
           {simple ? (
-            <img className="hv-still" src={STILLS[scene]} alt="" />
+            <img className="hv-still" src={STILLS[scene]} alt="" fetchPriority={scene === "hero" ? "high" : "auto"} />
           ) : (
             <>
-              <img className="hv-still hv-still-bg" src={STILLS[scene]} alt="" />
+              <img className="hv-still hv-still-bg" src={STILLS[scene]} alt="" fetchPriority={scene === "hero" ? "high" : "auto"} />
               <video
                 ref={(el) => onVideo(scene, el)}
                 className={`hv-video${loaded ? "" : " hv-video-loading"}`}

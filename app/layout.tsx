@@ -18,6 +18,8 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <head>
+        {/* LCP hero — prioridade máxima de fetch */}
+        <link rel="preload" as="image" href="/media/still-hero.webp" fetchPriority="high" />
         <link rel="stylesheet" href="/css/reset.css" />
         <link rel="stylesheet" href="/css/main.css" />
         <link rel="stylesheet" href="/css/training.css" />
